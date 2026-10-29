@@ -44,7 +44,7 @@
   let lastPresetChange = null;
   let refreshTimer = null;
   const settingsIds = [
-    'minLetters','keepPhrases','deduplicate','familiarWords','definitionLanguage','definitionDetail','zhDefinitionCount',
+    'minLetters','keepPhrases','deduplicate','familiarWords','definitionLanguage','definitionDetail','zhDefinitionCount','layoutPriority',
     'printDuplex','printInkSaver','printDecorations','reviewOnly','reviewDueOnly','smartDensity','overflowStrategy',
     'exerciseMode','exampleMode','difficultyFilter','showMorphology','reviewStartDate','reviewIntervals','weakCopyBoost',
     'reviewPacketScope','weakWordBoost','bindingMode','calibrationScale','calibrationOffsetX','calibrationOffsetY',

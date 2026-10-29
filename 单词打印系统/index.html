@@ -3531,12 +3531,18 @@
             </div>
             <div class="feature-field">
               <label for="zhDefinitionCount">词条中文释义条数</label>
-              <select id="zhDefinitionCount">
+              <select id="zhDefinitionCount" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
                 <option value="all">全部</option>
                 <option value="1">1 条（精炼）</option>
                 <option value="2">2 条（常用）</option>
                 <option value="3">3 条</option>
               </select>
+              <div class="radio-pill-group four-cols" role="radiogroup" aria-label="词条中文释义显示条数" id="zhDefinitionCountButtons">
+                <label><input type="radio" name="zhDefCountDisplay" value="1"><span>1 条</span></label>
+                <label><input type="radio" name="zhDefCountDisplay" value="2"><span>2 条</span></label>
+                <label><input type="radio" name="zhDefCountDisplay" value="3"><span>3 条</span></label>
+                <label><input type="radio" name="zhDefCountDisplay" value="all" checked><span>全部</span></label>
+              </div>
             </div>
             <div class="feature-field wide">
               <label>词条英文释义显示条数</label>
@@ -3561,8 +3567,8 @@
               <div id="enDefCountHint" style="font-size:10px;color:#1d4ed8;margin-top:3px;">当前每个单词显示 2 条英文释义。</div>
             </div>
             <div class="definition-behavior-note wide">
-              <strong>独立设置</strong>
-              <span>调整释义语言、完整度或条数，不会更改卡片风格和每页词数。</span>
+              <strong>显示规则</strong>
+              <span>释义条数不会更改卡片风格和每页词数；完整释义会自动使用“内容完整优先”。</span>
             </div>
             <div class="feature-actions wide">
               <button id="applyReadingLayout" class="definition-quick-action" type="button">应用精读推荐：完整释义 · 学术精装 · 4 词/页</button>
@@ -3578,13 +3584,18 @@
           </div>
 
           <div class="form-group">
+            <label for="layoutPriority">排版优先方式</label>
+            <select id="layoutPriority">
+              <option value="fixed" selected>固定每页数量（推荐）</option>
+              <option value="content">内容完整优先（允许自动分页）</option>
+            </select>
             <label for="wordsPerPageInput">
               每页单词数
               <span class="badge" id="wppBadge" style="background:#2563eb; color:#fff; font-weight:bold;">10 词/页</span>
             </label>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <input type="range" id="wordsPerPageRange" min="4" max="16" value="10" step="1" style="flex: 1; cursor: pointer;">
-              <input type="number" id="wordsPerPageInput" min="4" max="16" value="10" style="width: 55px; text-align: center; font-weight: bold;">
+              <input type="number" id="wordsPerPageInput" min="4" max="16" value="10" aria-label="每页单词数" style="width: 72px; text-align: center; font-weight: bold;">
+              <span style="font-size:10.5px;color:#64748b;">可输入 4～16</span>
             </div>
             <!-- 快捷预设按钮 -->
             <div class="radio-pill-group five-cols" style="margin-top: 3px;">
@@ -3596,10 +3607,9 @@
             </div>
             <div id="wppLiveFeedback" style="font-size: 11px; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 8px; margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
               <span>当前已生效：<strong>10</strong> 词/页</span>
-              <button type="button" id="btnPreviewWordsDirect" style="flex:0 0 auto; white-space:nowrap; background:#2563eb; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:10.5px; cursor:pointer;">查看效果 ↓</button>
             </div>
             <div style="font-size: 10.5px; color: #64748b; margin-top: 3px;">
-              手动选择数量时以每页词数为准，并自动关闭智能密度；8～16 词会使用精简释义以保证数量准确。完整释义模式下，该数量仅作为每页上限。
+              固定数量模式会关闭智能密度；内容完整模式下，每页数量是上限，长释义可能自动减少。
             </div>
           </div>
         </section>
@@ -4230,21 +4240,17 @@
           <div id="costReport" class="feature-report" role="status">打印成本将在排版后自动估算。</div>
         </section>
 
-        <!-- 6. 排版体检与批量导出 -->
+        <!-- 6. 导出中心与排版体检 -->
         <section class="sidebar-card" id="toolsSection">
           <div class="sidebar-card-header">
-            <strong><span>🖨️</span> 排版体检与批量导出</strong>
-            <small>打印前体检·多格式导出</small>
+            <strong><span>🖨️</span> 导出中心与排版体检</strong>
+            <small>统一导出·打印前体检</small>
           </div>
 
           <button id="checkLayout" type="button" style="width: 100%; font-weight: 600; padding: 7px; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8;">打印前排版体检</button>
           <div id="layoutReport" role="status" style="margin: 4px 0;"></div>
 
-          <div class="feature-actions" style="margin-top: 4px;">
-            <button id="exportCsv" type="button">导出 CSV</button>
-            <button id="exportAnki" type="button">导出 Anki TSV</button>
-            <button id="exportLearningReport" type="button">导出学习报告</button>
-          </div>
+          <button id="openExportCenterFromTools" type="button" style="width:100%;font-weight:700;padding:7px;background:#ecfdf5;border-color:#86efac;color:#047857;">打开统一导出中心</button>
 
           <details style="margin-top: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #fafafa;">
             <summary style="font-size: 11px; color: #475569; cursor: pointer; font-weight: 600;">批量多词书打包导出队列</summary>
@@ -4281,7 +4287,7 @@
     <!-- Sidebar Action Footer -->
     <div class="sidebar-footer">
       <button class="btn-direct-download" id="btnDirectDownload">
-        下载 / 导出
+        打开导出中心
       </button>
       <button class="btn-secondary-print" id="btnPrint">
         浏览器打印
@@ -4302,7 +4308,6 @@
         <span id="previewPageIndicator">共 0 页</span>
         <button id="btnScrollToWords" type="button" style="background:#0284c7; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:8px; font-weight:600;" title="点击直接滚动到单词卡片内容页">直达单词页 ↓</button>
         <button id="btnScrollToCover" type="button" style="background:#64748b; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:4px; font-weight:600;" title="点击滚动到封面">查看封面 ↑</button>
-        <button id="btnRefresh" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:3px 8px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:6px; font-weight:600;">刷新</button>
       </div>
       <div class="preview-zoom">
         <span style="font-size: 12px; color: #94a3b8;">缩放:</span>
@@ -4340,7 +4345,7 @@
     <div class="modal-box" style="max-width: 680px;">
       <div class="modal-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0;">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <h3 style="color: #065f46; font-size: 15px;">参数确认与直接下载 (大词库防卡死专用)</h3>
+          <h3 style="color: #065f46; font-size: 15px;">统一导出中心</h3>
         </div>
         <button type="button" class="modal-close" id="btnCloseDirectDownload">&times;</button>
       </div>
@@ -4367,6 +4372,16 @@
               <input type="radio" name="downloadScopeChoice" value="current" id="dlScopeCurrent">
               <span id="dlScopeCurrentLabel">当前选定范围</span>
             </label>
+          </div>
+        </div>
+
+        <div class="download-plan-card" style="border-left:3px solid #7c3aed;">
+          <div class="download-plan-header"><span class="download-plan-title">快速导出其他格式</span></div>
+          <div class="download-plan-desc">使用当前筛选范围，直接导出复习数据或学习报告。</div>
+          <div class="feature-actions" style="margin-top:7px;">
+            <button id="exportCsv" type="button">CSV</button>
+            <button id="exportAnki" type="button">Anki TSV</button>
+            <button id="exportLearningReport" type="button">学习报告</button>
           </div>
         </div>
 
@@ -4669,7 +4684,9 @@
       if (fb) {
         const span = fb.querySelector('span');
         if (span) {
-          span.innerHTML = `当前已生效：<strong>${val}</strong> 词/页`;
+          const priority = document.getElementById('layoutPriority')?.value || 'fixed';
+          const modeText = priority === 'fixed' ? '固定数量' : '内容完整优先';
+          span.innerHTML = `当前已生效：<strong>${val}</strong> 词/页 · ${modeText}`;
         }
       }
     }
@@ -4678,7 +4695,7 @@
     function setWordsPerPage(val, refreshPreview = true, scrollToContent = true) {
       val = Math.max(4, Math.min(16, parseInt(val) || 10));
       wordsPerPage = val;
-      wordsPerPageRange.value = val;
+      if (wordsPerPageRange) wordsPerPageRange.value = val;
       wordsPerPageInput.value = val;
       wppBadge.textContent = `${val} 词/页`;
       try { localStorage.setItem('vocab_print_words_per_page', String(val)); } catch (e) {}
@@ -4701,9 +4718,14 @@
       const requested = Math.max(4, Math.min(16, parseInt(value) || 10));
       const smartDensity = document.getElementById('smartDensity');
       const definitionDetail = document.getElementById('definitionDetail');
+      const layoutPriority = document.getElementById('layoutPriority');
       let settingsChanged = false;
 
       // 手动指定数量代表“固定每页词数”。关闭动态密度，避免实际分页再次降到 4 词。
+      if (layoutPriority && layoutPriority.value !== 'fixed') {
+        layoutPriority.value = 'fixed';
+        settingsChanged = true;
+      }
       if (smartDensity?.checked) {
         smartDensity.checked = false;
         settingsChanged = true;
@@ -4719,8 +4741,10 @@
       if (settingsChanged) (definitionDetail || smartDensity)?.dispatchEvent(new Event('change'));
     };
 
-    wordsPerPageRange.addEventListener('input', event => applyWppValue(event.target.value));
-    wordsPerPageRange.addEventListener('change', event => applyWppValue(event.target.value));
+    if (wordsPerPageRange) {
+      wordsPerPageRange.addEventListener('input', event => applyWppValue(event.target.value));
+      wordsPerPageRange.addEventListener('change', event => applyWppValue(event.target.value));
+    }
     wordsPerPageInput.addEventListener('input', event => {
       const value = Number(event.target.value);
       // 用户输入两位数时会短暂出现 1、2、3；先允许继续输入，不要立刻改写成 4。
@@ -6118,7 +6142,7 @@
         config.clozeType, config.phoneticType, config.fontSizeMode, config.marginMode,
         config.paperTheme, copyPractice.word, copyPractice.phonetic, copyPractice.zh, copyPractice.en, config.showHeader, config.showCover,
         config.printDuplex, config.printInkSaver, config.printDecorations, config.wordTagMode,
-        config.smartDensity, config.overflowStrategy, config.exerciseMode, config.exampleMode,
+        config.layoutPriority, config.smartDensity, config.overflowStrategy, config.exerciseMode, config.exampleMode,
         config.showMorphology, config.showPronunciationQr, config.qrProvider, config.weakWordBoost,
         config.weakCopyBoost, config.customHeader, config.customFooter, config.studentName, config.className,
         config.calibration?.scale, config.calibration?.offsetX, config.calibration?.offsetY
@@ -6126,8 +6150,8 @@
       return `${words.length}:${length}:${hash >>> 0}:${JSON.stringify(layout)}`;
     }
     function getPageGroups(words, config) {
-      if (config.definitionDetail !== 'full') {
-        if (config.smartDensity && ['auto','move'].includes(config.overflowStrategy)) {
+      if (config.layoutPriority === 'fixed' || config.definitionDetail !== 'full') {
+        if (config.layoutPriority !== 'fixed' && config.smartDensity && ['auto','move'].includes(config.overflowStrategy)) {
           return VocabAdvanced.smartPageGroups(words, config);
         }
         const groups = [];
@@ -6364,7 +6388,8 @@
       if (fb) {
         const span = fb.querySelector('span');
         if (span) {
-          span.innerHTML = `当前已生效：<strong>${config.wordsPerPage}</strong> 词/页 (${coverDetail})`;
+          const modeText = config.layoutPriority === 'content' ? '内容完整优先' : '固定数量';
+          span.innerHTML = `当前已生效：<strong>${config.wordsPerPage}</strong> 词/页 · ${modeText} (${coverDetail})`;
         }
       }
 
@@ -6611,8 +6636,52 @@
       });
     });
     updateEnDefinitionCountHint();
+
+    function syncZhDefinitionCountButtons() {
+      const value = document.getElementById('zhDefinitionCount')?.value || 'all';
+      document.querySelectorAll('input[name="zhDefCountDisplay"]').forEach(input => {
+        input.checked = input.value === value;
+      });
+    }
+    document.querySelectorAll('input[name="zhDefCountDisplay"]').forEach(input => {
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        const select = document.getElementById('zhDefinitionCount');
+        if (!select) return;
+        select.value = input.value;
+        select.dispatchEvent(new Event('change'));
+      });
+    });
+    document.getElementById('zhDefinitionCount')?.addEventListener('change', syncZhDefinitionCountButtons);
+    syncZhDefinitionCountButtons();
+
+    const layoutPriority = document.getElementById('layoutPriority');
+    if (layoutPriority) {
+      layoutPriority.addEventListener('change', () => {
+        clearScenarioPresetActive();
+        const definitionDetail = document.getElementById('definitionDetail');
+        const smartDensity = document.getElementById('smartDensity');
+        if (layoutPriority.value === 'fixed') {
+          if (smartDensity) smartDensity.checked = false;
+          if (definitionDetail?.value === 'full' && wordsPerPage > 6) definitionDetail.value = 'brief';
+        }
+        updateWppLiveFeedback(wordsPerPage);
+      });
+    }
+    document.getElementById('smartDensity')?.addEventListener('change', event => {
+      if (event.target.checked && layoutPriority) {
+        layoutPriority.value = 'content';
+        updateWppLiveFeedback(wordsPerPage);
+      }
+    });
     ['definitionLanguage', 'definitionDetail', 'zhDefinitionCount'].forEach(id => {
-      document.getElementById(id)?.addEventListener('change', clearScenarioPresetActive);
+      document.getElementById(id)?.addEventListener('change', () => {
+        clearScenarioPresetActive();
+        if (id === 'definitionDetail' && document.getElementById(id)?.value === 'full' && layoutPriority) {
+          layoutPriority.value = 'content';
+          updateWppLiveFeedback(wordsPerPage);
+        }
+      });
     });
 
     const btnReshuffle = document.getElementById('btnReshuffle');
@@ -6728,6 +6797,8 @@
       sidebarTabContents.forEach(content => {
         content.classList.toggle('active', content.id === tabId);
       });
+      // 每个标签都从顶部开始，避免沿用另一个标签的滚动位置而找不到设置。
+      document.querySelector('.sidebar-body')?.scrollTo({top: 0, behavior: 'auto'});
       try {
         localStorage.setItem('vocab_sidebar_tab', tabId);
       } catch (e) {}
@@ -6766,6 +6837,7 @@
 
     function applyScenarioPreset(presetName) {
       document.getElementById('definitionDetail').value = 'brief';
+      if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'fixed';
 
       if (presetName === 'exam') {
         // 考研冲刺: 10词/页, 学术精装, 商务蓝, 艾宾浩斯打卡, 2条英释, 完整标签
@@ -7489,6 +7561,8 @@
     }
 
     if (btnDirectDownload) btnDirectDownload.onclick = openDirectDownloadModal;
+    const openExportCenterFromTools = document.getElementById('openExportCenterFromTools');
+    if (openExportCenterFromTools) openExportCenterFromTools.onclick = openDirectDownloadModal;
     if (btnCloseDirectDownload) btnCloseDirectDownload.onclick = closeDirectDownloadModal;
     if (btnCloseDirectDownloadFooter) btnCloseDirectDownloadFooter.onclick = closeDirectDownloadModal;
     if (directDownloadModal) {
@@ -7613,6 +7687,7 @@
     document.getElementById('applyReadingLayout').onclick = () => {
       clearScenarioPresetActive();
       document.getElementById('definitionDetail').value = 'full';
+      if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'content';
       setRadioValue('cardStyle', 'academic');
       setWordsPerPage(4, false);
       document.getElementById('definitionDetail').dispatchEvent(new Event('change'));
@@ -7621,6 +7696,7 @@
     document.getElementById('applyEconomyLayout').onclick = () => {
       clearScenarioPresetActive();
       document.getElementById('definitionDetail').value = 'brief';
+      if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'fixed';
       document.getElementById('printInkSaver').checked = true;
       document.getElementById('printDecorations').checked = false;
       document.getElementById('optCover').checked = false;
@@ -7701,6 +7777,7 @@
       const words = getSelectedWords();
       const recommendation = VocabAdvanced.overflowRecommendation(words, config);
       document.getElementById('smartDensity').checked = true;
+      if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'content';
       setRadioValue('fontSizeMode', recommendation.fontSizeMode);
       if (config.overflowStrategy === 'brief') document.getElementById('definitionDetail').value = recommendation.definitionDetail;
       setWordsPerPage(recommendation.wordsPerPage, false);
@@ -7868,6 +7945,8 @@
       }
     });
     updateCopyPresetActive();
+    syncZhDefinitionCountButtons();
+    updateEnDefinitionCountHint();
     // Start
     initCatalog();
   </script>
