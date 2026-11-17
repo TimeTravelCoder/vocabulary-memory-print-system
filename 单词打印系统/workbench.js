@@ -44,7 +44,7 @@
   let lastPresetChange = null;
   let refreshTimer = null;
   const settingsIds = [
-    'minLetters','keepPhrases','deduplicate','familiarWords','definitionLanguage','definitionDetail','zhDefinitionCount','layoutPriority',
+    'minLetters','keepPhrases','deduplicate','familiarWords','definitionLanguage','definitionDetail','zhDefinitionCount','layoutPriority','dayWordCount',
     'printDuplex','printInkSaver','printDecorations','reviewOnly','reviewDueOnly','smartDensity','overflowStrategy',
     'exerciseMode','exampleMode','difficultyFilter','showMorphology','reviewStartDate','reviewIntervals','weakCopyBoost',
     'reviewPacketScope','weakWordBoost','bindingMode','calibrationScale','calibrationOffsetX','calibrationOffsetY',
@@ -52,7 +52,7 @@
     'printCopies','paperPrice','inkPrice','showPronunciationQr','qrProvider','multiBookMode','batchExportFormat',
     'optWordSlot','optPhoneticSlot','optZhDefinitionSlot','optEnDefinitionSlot'
   ];
-  const radioSettings = ['enDefCount'];
+  const radioSettings = ['enDefCount','templateMode','clozeType','cardStyle','paperTheme','fontSizeMode','marginMode','wordOrder','phoneticType','wordTagMode'];
   function settings() {
     const values = Object.fromEntries(settingsIds.filter(id => $(id)).map(id => [id, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
     for (const name of radioSettings) {
@@ -81,12 +81,21 @@
   function restore(values) {
     if (!isRecord(values)) return;
     for (const id of settingsIds) if (Object.hasOwn(values, id)) setValue($(id), values[id]);
+    const dailyCount = values.dayWordCount ?? values.dailyWordTarget;
+    if (dailyCount !== undefined) {
+      setValue($('dayWordCount'), dailyCount);
+      setValue($('dailyWordTarget'), dailyCount);
+    }
     for (const name of radioSettings) {
       if (!Object.hasOwn(values, name)) continue;
       const radios = Array.from(document.querySelectorAll(`input[name="${name}"]`));
       if (radios.some(el => el.value === String(values[name]))) {
         radios.forEach(el => { el.checked = el.value === String(values[name]); });
       }
+    }
+    if (!Object.hasOwn(values, 'templateMode') && values.exerciseMode && values.exerciseMode !== 'study') {
+      const cloze = document.querySelector('input[name="templateMode"][value="cloze"]');
+      if (cloze) cloze.checked = true;
     }
   }
   function familiarSet() { return new Set($('familiarWords').value.split(/[\n,，;；]+/).map(key).filter(Boolean)); }
@@ -159,6 +168,19 @@
     write('vocab_review_v1', review);
     refresh();
   }
+  function excludeWord(k) {
+    k = key(k);
+    if (!k) return;
+    excluded.add(k);
+    const familiarEl = $('familiarWords');
+    if (familiarEl) {
+      const list = familiarEl.value.split(/[\n,，;；]+/).map(key).filter(Boolean);
+      if (!list.includes(k)) {
+        familiarEl.value = list.concat(k).join('\n');
+      }
+    }
+    refresh();
+  }
   function downloadJson(value, name) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type:'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -168,7 +190,7 @@
   function isPresetControl(el) {
     const hasIdentity = Boolean(el?.id || (el?.type === 'radio' && el?.name));
     return Boolean(hasIdentity && el.closest('.sidebar') && el.type !== 'file' &&
-      !['categorySelect','bookSelect','presetSelect','presetName'].includes(el.id));
+      !['categorySelect','bookSelect','presetSelect','presetName','layoutPreset','quickSearchBook'].includes(el.id));
   }
   function snapshot() {
     const controls = {};
@@ -241,13 +263,20 @@
         setValue(el, value);
       }
     }
+    if (!Object.hasOwn(presetSettings, 'templateMode') && presetSettings.exerciseMode && presetSettings.exerciseMode !== 'study') {
+      const cloze = document.querySelector('input[name="templateMode"][value="cloze"]');
+      if (cloze) cloze.checked = true;
+    }
     updateCopyPresetActive();
-    callbacks.applyControls();
+    callbacks.applyControls?.();
     refresh();
   }
-  function validateWords(data) {
-    if (!Array.isArray(data) || data.some(w => !w || typeof w !== 'object' || typeof w['单词'] !== 'string' || !w['单词'].trim())) throw new Error('词书必须是数组，每条记录必须包含非空的“单词”字段。');
-    return data;
+  function validateWords(data, onSkipped = () => {}) {
+    if (!Array.isArray(data)) throw new Error('词书必须是 JSON 数组。');
+    const valid = data.filter(w => w && typeof w === 'object' && !Array.isArray(w) && typeof w['单词'] === 'string' && w['单词'].trim());
+    if (data.length && !valid.length) throw new Error('词书没有有效词条，每条记录必须包含非空的“单词”字段。');
+    onSkipped(data.length - valid.length);
+    return valid;
   }
   async function mergeFiles(files) {
     const selected = Array.from(files || []);
@@ -256,11 +285,12 @@
       throw new Error('一次最多合并50个文件，且总大小不能超过100MB');
     }
     const baseWords = callbacks.words();
-    const batches = await Promise.all(selected.map(async file => validateWords(JSON.parse(await file.text()))));
+    let skipped = 0;
+    const batches = await Promise.all(selected.map(async file => validateWords(JSON.parse(await file.text()), count => { skipped += count; })));
     if (callbacks.words() !== baseWords) throw new Error('读取期间当前词书已切换，请重新选择要合并的文件');
     const books = [{name:'当前词书', words:baseWords}, ...batches.map((words, index) => ({name:selected[index].name || `本地词书${index + 1}`, words}))];
     const words = window.VocabAdvanced?.mergeWordbooks?.(books, 'union') || baseWords.concat(...batches);
-    callbacks.replace(words, `合并词书（${words.length}条）`);
+    callbacks.replace(words, `合并词书（${words.length}条）`, skipped);
     refresh();
   }
   function init(cb) {
@@ -269,6 +299,12 @@
     for (const id of settingsIds) {
       const el = $(id);
       if (!el) continue;
+      if (id === 'dayWordCount' || id === 'dailyWordTarget') {
+        el.addEventListener('input', () => {
+          const other = $(id === 'dayWordCount' ? 'dailyWordTarget' : 'dayWordCount');
+          if (other) other.value = el.value;
+        });
+      }
       const liveInput = el.tagName === 'TEXTAREA' || el.type === 'number';
       el.addEventListener(liveInput ? 'input' : 'change', liveInput ? queueRefresh : refresh);
     }
@@ -283,6 +319,11 @@
       if (el) el.addEventListener('change', updateCopyPresetActive);
     });
     updateCopyPresetActive();
+    if ($('resetFilters')) $('resetFilters').onclick = () => {
+      restore({minLetters:0,keepPhrases:true,deduplicate:true,familiarWords:'',difficultyFilter:'all',multiBookMode:'union',reviewOnly:false,reviewDueOnly:false});
+      excluded.clear();
+      refresh();
+    };
     $('manageWords').onclick = () => { page = 0; renderWords(); $('wordManager').showModal(); };
     $('closeWordManager').onclick = () => $('wordManager').close();
     $('wordSearch').oninput = () => { page = 0; renderWords(); };
@@ -315,6 +356,9 @@
       callbacks.replace(words, '我的错词复习本'); refresh();
     };
     $('exportReview').onclick = () => downloadJson(Object.values(review).map(r => r.word), '错词复习清单.json');
+    if ($('mergeBookSearch')) {
+      $('mergeBookSearch').oninput = e => renderMergeBookOptions(e.target.value);
+    }
     $('mergeLocal').onclick = () => $('mergeFileInput').click();
     $('mergeFileInput').onchange = async event => {
       try { await mergeFiles(event.target.files); } catch(error) { alert('合并失败：' + error.message); }
@@ -328,13 +372,14 @@
       try {
         const res = await fetch(`/api/book?path=${encodeURIComponent(path)}`);
         if (!res.ok) throw new Error('无法读取词书');
-        const added = validateWords(await res.json());
+        let skipped = 0;
+        const added = validateWords(await res.json(), count => { skipped = count; });
         if (callbacks.words() !== baseWords) throw new Error('下载期间当前词书已切换，请重新执行合并');
         const sourceName = $('mergeBookSelect').selectedOptions?.[0]?.textContent || path;
         const words = window.VocabAdvanced?.mergeWordbooks?.([
           {name:'当前词书', words:baseWords}, {name:sourceName, words:added}
         ], 'union') || baseWords.concat(added);
-        callbacks.replace(words, `合并词书（${words.length}条）`); refresh();
+        callbacks.replace(words, `合并词书（${words.length}条）`, skipped); refresh();
       } catch(error) { alert('合并失败：' + error.message); }
       finally { $('mergeRemote').disabled = false; }
     };
@@ -358,7 +403,14 @@
       lastPresetChange = null; $('undoPreset').hidden = true;
       write('vocab_presets_v1', presets); renderPresets();
     };
-    $('backupLearning').onclick = () => downloadJson({version:1,review,presets,settings:settings()}, '单词学习与方案备份.json');
+    $('backupLearning').onclick = () => {
+      const backup = createBackup();
+      if (new Blob([JSON.stringify(backup, null, 2)]).size > 50 * 1024 * 1024) {
+        alert('备份超过50MB，请先将大型本地词书单独保存，再选择内置词书备份学习进度。');
+        return;
+      }
+      downloadJson(backup, '单词学习与方案备份.json');
+    };
     $('restoreLearning').onclick = () => $('learningFileInput').click();
     $('learningFileInput').onchange = async event => {
       const file = event.target.files?.[0];
@@ -366,25 +418,103 @@
       try {
         if (file.size > 50 * 1024 * 1024) throw new Error('备份文件不能超过50MB');
         const data = JSON.parse(await file.text());
-        if (!isRecord(data) || data.version !== 1 || !isRecord(data.review) || !isRecord(data.presets)) throw new Error('备份格式不正确');
-        const importedReview = normalizeReview(data.review);
-        if (Object.keys(importedReview).length !== Object.keys(data.review).length) throw new Error('错词记录不正确');
-        const importedPresets = normalizePresets(data.presets);
-        if (Object.keys(importedPresets).length !== Object.keys(data.presets).length) throw new Error('排版方案记录不正确');
-        review = Object.assign(Object.create(null), review, importedReview);
-        presets = Object.assign(Object.create(null), presets, importedPresets);
-        write('vocab_review_v1', review); write('vocab_presets_v1', presets);
-        restore(data.settings || {}); renderPresets(); refresh();
+        await restoreBackup(data);
       } catch(error) { alert('恢复失败：' + error.message); }
       event.target.value = '';
     };
     renderPresets(); updateStats(); callbacks.refresh();
   }
-  function populateCatalog(catalog) {
-    $('mergeBookSelect').innerHTML = '<option value="">选择第二本内置词书</option>' + Object.entries(catalog).flatMap(([category,books]) => books.map(b => `<option value="${escape(b.path)}">${escape(category + ' / ' + b.name)}</option>`)).join('');
-    if ($('batchBookSelect')) $('batchBookSelect').innerHTML = Object.entries(catalog).flatMap(([category,books]) => books.map(b => `<option value="${escape(b.path)}">${escape(category + ' / ' + b.name)} (${Number(b.count) || 0}词)</option>`)).join('');
+  function normalizePrintRecords(value) {
+    if (!isRecord(value) || Object.keys(value).length > 1000) throw new Error('打印进度格式不正确');
+    const output = Object.create(null);
+    for (const [path, item] of Object.entries(value)) {
+      if (!isRecord(item) || item.bookPath !== path || typeof item.bookName !== 'string' || path.length > 500) throw new Error('打印进度词书信息不正确');
+      const result = {bookPath:path,bookName:item.bookName.slice(0,200),category:String(item.category || '').slice(0,200),lastPrintedAt:String(item.lastPrintedAt || '').slice(0,60)};
+      for (const field of ['wordsPerPage','lastPrintedEndPage','lastPrintedEndWord','lastPrintedPageCount','totalWords','totalPages']) {
+        const number = Number(item[field]);
+        if (!Number.isInteger(number) || number < 0 || number > 10000000) throw new Error('打印进度数量不正确');
+        result[field] = number;
+      }
+      output[path] = result;
+    }
+    return output;
   }
-  function bookChanged() { excluded.clear(); if (callbacks) updateStats(); }
+  function createBackup() {
+    return {
+      version:2, review:reviewSnapshot(), presets, settings:settings(), layout:snapshot(),
+      excludedWords:Array.from(excluded),
+      printRecords:read('vocab_print_records', {}),
+      recentBooks:read('vocab_recent_books_v1', []),
+      session:callbacks.backupSession?.() || null
+    };
+  }
+  async function restoreBackup(data) {
+    if (!isRecord(data) || ![1,2].includes(data.version) || !isRecord(data.review) || !isRecord(data.presets)) throw new Error('备份格式不正确');
+    const importedReview = normalizeReview(data.review);
+    if (Object.keys(importedReview).length !== Object.keys(data.review).length) throw new Error('错词记录不正确');
+    const importedPresets = normalizePresets(data.presets);
+    if (Object.keys(importedPresets).length !== Object.keys(data.presets).length) throw new Error('排版方案记录不正确');
+    let printRecords, recentBooks;
+    if (data.version === 2) {
+      printRecords = normalizePrintRecords(data.printRecords);
+      if (data.excludedWords !== undefined && (!Array.isArray(data.excludedWords) || data.excludedWords.length > 100000 || data.excludedWords.some(word => typeof word !== 'string' || word.length > 1000))) throw new Error('自选单词格式不正确');
+      if (!Array.isArray(data.recentBooks) || data.recentBooks.length > 8 || data.recentBooks.some(item => !isRecord(item) || typeof item.path !== 'string' || item.path.length > 500)) throw new Error('最近词书格式不正确');
+      recentBooks = data.recentBooks.map(item => ({path:item.path}));
+      if (!isRecord(data.layout)) throw new Error('排版设置格式不正确');
+      if (data.session !== null && (!isRecord(data.session) || typeof data.session.bookPath !== 'string' || typeof data.session.bookName !== 'string')) throw new Error('当前词书格式不正确');
+      if (data.session?.words !== undefined) {
+        let skipped = 0;
+        validateWords(data.session.words, count => { skipped = count; });
+        if (skipped || !data.session.bookPath.startsWith('local:')) throw new Error('备份中的本地词书数据不正确');
+      }
+    }
+    if (data.version === 2 && data.session) await callbacks.restoreSession?.(data.session);
+    review = Object.assign(Object.create(null), review, importedReview);
+    presets = Object.assign(Object.create(null), presets, importedPresets);
+    write('vocab_review_v1', review); write('vocab_presets_v1', presets);
+    if (data.version === 2) {
+      const merged = record(read('vocab_print_records', {}));
+      for (const [path, item] of Object.entries(printRecords)) {
+        if (!merged[path] || String(item.lastPrintedAt) >= String(merged[path].lastPrintedAt || '')) merged[path] = item;
+      }
+      write('vocab_print_records', merged);
+      const recent = read('vocab_recent_books_v1', []);
+      const combined = [...(Array.isArray(recent) ? recent : []), ...recentBooks].filter(item => item && typeof item.path === 'string');
+      write('vocab_recent_books_v1', Array.from(new Map(combined.map(item => [item.path,{path:item.path}])).values()).slice(0,8));
+    }
+    restore(data.settings || {});
+    if (data.version === 2) {
+      excluded = new Set((data.excludedWords || []).map(key).filter(Boolean));
+      applyPreset(data.layout);
+    }
+    callbacks.restored?.();
+    renderPresets(); refresh();
+  }
+  let allMergeCatalog = [];
+  function populateCatalog(catalog) {
+    allMergeCatalog = Object.entries(catalog).flatMap(([category, books]) => books.map(b => ({
+      path: b.path,
+      label: `${category} / ${b.name}`,
+      count: Number(b.count) || 0,
+      search: key(`${category} ${b.name}`)
+    })));
+    renderMergeBookOptions();
+    if ($('batchBookSelect')) $('batchBookSelect').innerHTML = allMergeCatalog.map(b => `<option value="${escape(b.path)}">${escape(b.label)} (${b.count}词)</option>`).join('');
+  }
+  function renderMergeBookOptions(filterText = '') {
+    const q = key(filterText);
+    const select = $('mergeBookSelect');
+    if (!select) return;
+    const prev = select.value;
+    const matches = allMergeCatalog.filter(b => !q || b.search.includes(q));
+    select.innerHTML = '<option value="">选择第二本内置词书</option>' + matches.map(b => `<option value="${escape(b.path)}">${escape(b.label)}</option>`).join('');
+    if (prev && matches.some(b => b.path === prev)) select.value = prev;
+  }
+  function bookChanged() {
+    excluded.clear();
+    callbacks?.bookChanged?.();
+    if (callbacks) updateStats();
+  }
   function options() { return settings(); }
   function reviewInfo(wordOrKey) { return review[key(isRecord(wordOrKey) ? wordOrKey['单词'] : wordOrKey)] || null; }
   function reviewWords() { return Object.values(review).map(item => item.word); }
@@ -450,5 +580,5 @@
       signal.removeEventListener('abort', cancel);
     }
   }
-  window.VocabWorkbench = {init,process,options,bookChanged,populateCatalog,updateStats,validateWords,preflight,exportFile,key,reviewInfo,reviewWords,reviewSnapshot,applyCopyPreset,updateCopyPresetActive};
+  window.VocabWorkbench = {init,process,options,bookChanged,populateCatalog,renderMergeBookOptions,updateStats,validateWords,preflight,exportFile,key,reviewInfo,reviewWords,reviewSnapshot,toggleReview,excludeWord,applyCopyPreset,updateCopyPresetActive,createBackup,restoreBackup};
 })();

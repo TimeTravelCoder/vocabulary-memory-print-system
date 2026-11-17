@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>打印工作流回归测试</title>
+<h1>打印工作流回归测试</h1>
+<p>测试加载真实工作台，结束后恢复浏览器原有设置和进度。</p>
+<pre id="results">运行中…</pre>
+<script>
+(async () => {
+  const saved = Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)]));
+  const lines = [];
+  let failures = 0;
+  const check = (name, condition) => {
+    lines.push(`${condition ? 'PASS' : 'FAIL'} ${name}`);
+    if (!condition) failures++;
+    document.getElementById('results').textContent = lines.join('\n');
+  };
+  const waitFor = async predicate => {
+    const end = Date.now() + 15000;
+    while (!predicate()) {
+      if (Date.now() > end) throw new Error('等待页面状态超时');
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  };
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:1200px;height:800px;border:1px solid #ccc';
+  try {
+    localStorage.removeItem('vocab_workbench_settings_v1');
+    localStorage.removeItem('vocab_print_records');
+    localStorage.setItem('vocab_print_words_per_page', '10');
+    frame.src = '../index.html';
+    document.body.append(frame);
+    await new Promise(resolve => frame.onload = resolve);
+    const app = frame.contentWindow, doc = frame.contentDocument;
+    const $ = id => doc.getElementById(id);
+    await waitFor(() => app.eval('currentBookWords.length > 0'));
+    const choose = (name, value) => {
+      const input = doc.querySelector(`input[name="${name}"][value="${value}"]`);
+      input.checked = true;
+      input.dispatchEvent(new app.Event('change'));
+    };
+    const input = (id, value) => {
+      $(id).value = value;
+      $(id).dispatchEvent(new app.Event('input'));
+    };
+
+    let skipped = 0;
+    const valid = app.VocabWorkbench.validateWords([null, {}, {'单词':''}, {'单词':'  '}, {'单词':'valid'}], count => skipped = count);
+    check('含空词条的词书保留有效内容并报告跳过数', valid.length === 1 && valid[0]['单词'] === 'valid' && skipped === 4);
+    await app.selectSearchedBook('9.其他（更多）', '9.其他（更多）/医学英语词汇.json');
+    check('真实内置医学英语词书正常加载并显示清洗提示', app.eval('currentBookWords.length') === 9552 && !$('bookLoadNotice').hidden && $('bookLoadNotice').textContent.includes('1 条'));
+
+    app.eval(`currentBookWords = Array.from({length:120}, (_, i) => ({'单词':'word'+String(i).padStart(3,'0'),'释义(中文)':'测试释义','释义(英文)':'a test definition'})); currentBookSource = 'flow-fixture';`);
+    $('previewBookTitle').textContent = '工作流测试词书';
+    $('minLetters').value = '0';
+    $('reviewOnly').checked = false;
+    $('reviewDueOnly').checked = false;
+    $('familiarWords').value = '';
+    $('difficultyFilter').value = 'all';
+    $('multiBookMode').value = 'union';
+    $('definitionDetail').value = 'brief';
+    $('optCover').checked = true;
+    app.VocabWorkbench.bookChanged();
+    app.setWordsPerPage(10, false);
+    app.updateDaySelect();
+    choose('scopeMode', 'day');
+    input('dayWordCount', '30');
+    await waitFor(() => app.VocabWorkbench.options().dailyWordTarget === '30');
+    $('daySelect').value = '2';
+    const before = app.getSelectedWords().map(word => word['单词']).join(',');
+    doc.querySelector('.preset-btn[data-val="8"]').click();
+    check('调整每页密度后，第2天仍然对应相同的30词', before === app.getSelectedWords().map(word => word['单词']).join(',') && app.getSelectedWords().length === 30);
+    input('dayWordCount', '24');
+    await new Promise(resolve => setTimeout(resolve, 250));
+    check('每日词数同步到计划并持久化', $('dailyWordTarget').value === '24' && JSON.parse(localStorage.getItem('vocab_workbench_settings_v1')).dayWordCount === '24');
+
+    $('definitionDetail').value = 'full';
+    $('smartDensity').checked = true;
+    $('layoutPriority').value = 'content';
+    doc.querySelector('.preset-btn[data-val="12"]').click();
+    check('调高每页词数保留完整释义、智能密度和排版偏好', $('definitionDetail').value === 'full' && $('smartDensity').checked && $('layoutPriority').value === 'content');
+    $('layoutPriority').value = 'fixed';
+    $('layoutPriority').dispatchEvent(new app.Event('change'));
+    check('切换排版优先方式也不会精简释义或关闭智能密度', $('definitionDetail').value === 'full' && $('smartDensity').checked);
+    const words = app.getSelectedWords();
+    const groups = app.getPageGroups(words, app.getRenderConfig());
+    check('完整释义自动分页保留全部词条且不重复', groups.flat().map(word => word['单词']).join(',') === words.map(word => word['单词']).join(',') && groups.every(group => group.length <= 12));
+
+    $('definitionDetail').value = 'brief';
+    $('smartDensity').checked = false;
+    app.setWordsPerPage(10, false);
+    $('batchStartPage').value = '1';
+    $('batchPageCount').value = '5';
+    choose('scopeMode', 'batch');
+    const realPrint = app.print;
+    app.print = () => {};
+    await app.triggerPrint();
+    app.onafterprint();
+    check('打开或关闭打印窗口不会写入已打印进度', localStorage.getItem('vocab_print_records') === null);
+    $('dismissPrinted').click();
+    check('取消打印后进度不变且可继续操作', localStorage.getItem('vocab_print_records') === null && $('printConfirmation').hidden);
+    await app.triggerPrint();
+    $('batchStartPage').value = '6';
+    app.renderPages();
+    $('confirmPrinted').click();
+    let record = JSON.parse(localStorage.getItem('vocab_print_records'))['flow-fixture'];
+    check('确认打印保存发起时的范围，不误记后来选择的范围', record.lastPrintedEndWord === 50 && record.lastPrintedEndPage === 5);
+    app.setWordsPerPage(8, false);
+    app.continueNextBatch();
+    check('更改密度后接续打印覆盖第一个未打印词', app.getSelectedWords().some(word => word._index === 51));
+    app.print = realPrint;
+
+    app.openDirectDownloadModal();
+    await app.refreshPdfAvailability();
+    check('导出默认范围与当前预览一致且高级选项折叠', $('dlScopeCurrent').checked && !$('advancedExport').open && app.getTargetWordsForExport().length === app.getSelectedWords().length);
+    const expectedPages = app.getPageGroups(app.getSelectedWords(), app.getRenderConfig()).length + 1;
+    check('导出摘要包含封面并显示实际打印面数', $('modalPagesCountBadge').textContent.includes(`${expectedPages} 个打印面`) && $('modalPagesCountBadge').textContent.includes('含封面'));
+    $('dlScopeAll').checked = true;
+    $('dlScopeAll').dispatchEvent(new app.Event('change'));
+    check('用户主动切换全书时才扩大导出范围', app.getTargetWordsForExport().length === 120);
+    app.closeDirectDownloadModal();
+    app.openDirectDownloadModal();
+    check('重新打开导出窗口恢复当前预览范围', $('dlScopeCurrent').checked && app.getTargetWordsForExport().length === app.getSelectedWords().length);
+
+    const realFetch = app.fetch;
+    app.fetch = async (url, ...args) => url === '/api/capabilities'
+      ? new app.Response(JSON.stringify({pdf:false,message:'未检测到浏览器，可使用 HTML。'}), {headers:{'Content-Type':'application/json'}})
+      : realFetch(url, ...args);
+    await app.refreshPdfAvailability();
+    check('PDF环境缺失时自动提供HTML且禁用PDF分卷', $('exportFormat').value === 'html' && !$('btnDownloadFullPdf').disabled && $('btnDownloadSelectedVolumePdf').disabled && $('pdfCapabilityStatus').textContent.includes('HTML'));
+    $('batchExportFormat').value = 'csv';
+    $('batchExportFormat').dispatchEvent(new app.Event('change'));
+    check('PDF不可用时仍可切换到CSV批量导出', !$('startBatchExport').disabled);
+    const realHtmlDownload = app.executeHtmlDownload;
+    let htmlWords = null;
+    app.executeHtmlDownload = words => { htmlWords = words; };
+    await $('btnDownloadFullPdf').onclick();
+    check('主下载按钮的HTML分支使用当前范围', htmlWords?.length === app.getSelectedWords().length);
+    app.executeHtmlDownload = realHtmlDownload;
+    app.fetch = realFetch;
+    await app.refreshPdfAvailability();
+    let csvPayload;
+    const realExport = app.runBackgroundExport;
+    app.runBackgroundExport = async payload => { csvPayload = payload; };
+    $('dlScopeAll').checked = true;
+    await $('exportCsv').onclick({currentTarget:$('exportCsv')});
+    check('CSV与PDF共用用户选择的导出范围', csvPayload.content.includes('word119'));
+    app.runBackgroundExport = realExport;
+    $('btnCloseDirectDownload').focus();
+    $('btnCloseDirectDownload').dispatchEvent(new app.KeyboardEvent('keydown', {key:'Escape',bubbles:true}));
+    check('Escape关闭导出窗口并将焦点返回入口', $('directDownloadModal').style.display === 'none' && doc.activeElement === $('btnDirectDownload'));
+    frame.style.width = '390px';
+    await new Promise(resolve => setTimeout(resolve, 250));
+    app.setMobileView('settings');
+    check('390px设置页占满可用宽度且没有横向溢出', $('settingsPanel').getBoundingClientRect().width <= 390 && doc.documentElement.scrollWidth <= app.innerWidth);
+    app.setMobileView('preview');
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const paper = $('previewArea').querySelector('.a4-page').getBoundingClientRect();
+    check('390px预览显示完整纸张并隐藏设置栏', paper.left >= 0 && paper.right <= app.innerWidth + 1 && app.getComputedStyle($('settingsPanel')).display === 'none');
+    app.setZoom(1);
+    check('小屏放大后可以从纸张左边开始横向滚动', $('previewArea').querySelector('.a4-page').getBoundingClientRect().left >= 0 && $('previewArea').scrollWidth >= 794);
+    $('zoomFit').click();
+    app.setMobileView('settings');
+    check('小屏切回设置后仍可使用全部设置', app.getComputedStyle($('settingsPanel')).display !== 'none' && app.getComputedStyle($('previewPanel')).display === 'none');
+    frame.style.width = '1200px';
+    await new Promise(resolve => setTimeout(resolve, 200));
+
+    check('卡片风格和配色的更多选项可展开且全部保留', doc.querySelectorAll('input[name="cardStyle"]').length === 8 && $('more-cardStyle').querySelectorAll('input').length === 5 && doc.querySelectorAll('input[name="paperTheme"]').length === 6);
+    choose('cardStyle', 'classic');
+    check('恢复或选择更多样式时自动展开当前样式', $('more-cardStyle').open);
+    choose('templateMode', 'cloze');
+    $('exerciseMode').value = 'first_letter';
+    $('exerciseMode').dispatchEvent(new app.Event('change'));
+    check('只有基础设置中的一个默写入口可见', $('exerciseMode').closest('#clozeSubGroup') !== null && $('legacyClozeSettings').hidden && app.getComputedStyle($('clozeSubGroup')).display !== 'none');
+    const sample = {'单词':'university','释义(中文)':'大学','释义(英文)':'a school','例句':'The university opens.','词根':'univers',_index:1,_dayTag:'Day 1'};
+    const config = {...app.getRenderConfig(),showMorphology:true,showPronunciationQr:true,exampleMode:'show'};
+    const styles = ['academic','minimal','split','classic','dictionary','foldable','grid','compact'];
+    check('全部8种风格在首字母默写时均不泄露原词和词典二维码', styles.every(cardStyle => {
+      const html = app.buildSinglePageHtml(0, [sample], 1, {...config,cardStyle});
+      const parsed = new app.DOMParser().parseFromString(html,'text/html');
+      return !parsed.body.textContent.includes('university') && !html.includes('data=') && parsed.body.textContent.includes('u_________');
+    }));
+    choose('templateMode', 'standard');
+    check('退出默写后不会叠加残留自测设置', app.VocabAdvanced.resolveExerciseMode(app.getRenderConfig()) === 'study');
+    $('layoutPreset').value = 'comfort'; $('layoutPreset').dispatchEvent(new app.Event('change'));
+    check('书写舒适预设应用8词和标准字号', $('wordsPerPageInput').value === '8' && app.getRenderConfig().fontSizeMode === 'medium');
+    $('layoutPreset').value = 'reading'; $('layoutPreset').dispatchEvent(new app.Event('change'));
+    check('完整释义预设应用4词并完整显示', $('wordsPerPageInput').value === '4' && $('definitionDetail').value === 'full');
+    $('layoutPreset').value = 'economy'; $('layoutPreset').dispatchEvent(new app.Event('change'));
+    check('节省纸张预设应用12词、黑白和无封面', $('wordsPerPageInput').value === '12' && !$('optCover').checked && app.getRenderConfig().paperTheme === 'mono');
+    $('minLetters').value = '40';
+    check('筛选摘要的一键重置恢复可打印词表', app.getProcessedBookWords().length === 0 && ($('resetFilters').click(), app.getProcessedBookWords().length === 120));
+    check('缺少真实词根字段时不会生成错误拆词', app.VocabAdvanced.morphology({'单词':'university'}).root === '' && app.VocabAdvanced.morphology(sample).root === 'univers');
+
+    await app.selectSearchedBook('1.中考', '1.中考/2016初中词汇乱序版.json');
+    app.setWordsPerPage(8, false);
+    $('rangeStart').value = '11'; $('rangeEnd').value = '25';
+    choose('scopeMode', 'range');
+    app.saveCurrentPrintProgress();
+    $('manageWords').click();
+    const firstSelection = $('wordRows').querySelector('input');
+    const excludedWord = firstSelection.dataset.selectWord;
+    firstSelection.checked = false;
+    firstSelection.dispatchEvent(new app.Event('change', {bubbles:true}));
+    $('closeWordManager').click();
+    const backup = app.VocabWorkbench.createBackup();
+    check('新版备份含词书、打印进度和全部排版设置', backup.version === 2 && backup.session.bookPath === '1.中考/2016初中词汇乱序版.json' && backup.printRecords[backup.session.bookPath].lastPrintedEndWord === 25 && backup.layout.controls.wordsPerPageInput === '8');
+    check('最近词书按使用顺序去重并可直接继续任务', app.getRecentBooks()[0].path === backup.session.bookPath && new Set(app.getRecentBooks().map(book => book.path)).size === app.getRecentBooks().length && !$('resumeLastBook').hidden);
+    app.setWordsPerPage(4, false); $('optCover').checked = true;
+    localStorage.removeItem('vocab_print_records');
+    await app.VocabWorkbench.restoreBackup(backup);
+    check('完整备份恢复逐词取消的自选结果', backup.excludedWords.includes(excludedWord) && !app.getProcessedBookWords().some(word => app.VocabWorkbench.key(word['单词']) === excludedWord));
+    check('恢复新版备份还原范围、密度、封面和打印断点', $('wordsPerPageInput').value === '8' && !$('optCover').checked && app.getSelectedWords().length === 15 && app.getSelectedWords()[0]._index === 11 && JSON.parse(localStorage.getItem('vocab_print_records'))[backup.session.bookPath].lastPrintedEndWord === 25);
+    const badBackup = JSON.parse(JSON.stringify(backup));
+    badBackup.printRecords = {broken:{bookPath:'broken',bookName:'broken',lastPrintedEndWord:-1}};
+    const beforeBad = $('wordsPerPageInput').value;
+    let refused = false;
+    try { await app.VocabWorkbench.restoreBackup(badBackup); } catch { refused = true; }
+    check('损坏的新版备份在修改当前数据前被拒绝', refused && $('wordsPerPageInput').value === beforeBad && app.getSelectedWords().length === 15);
+    await app.VocabWorkbench.restoreBackup({version:1,review:{},presets:{},settings:{minLetters:'2'}});
+    check('旧版备份仍可恢复且不会清空现有打印进度', $('minLetters').value === '2' && JSON.parse(localStorage.getItem('vocab_print_records'))[backup.session.bookPath].lastPrintedEndWord === 25);
+
+    app.eval(`currentBookWords = [{'单词':'localfixture','释义(中文)':'本地备份'}]; currentBookSource=customBookIdentity(currentBookWords, '本地测试');`);
+    $('previewBookTitle').textContent = '本地测试';
+    const localBackup = app.VocabWorkbench.createBackup();
+    await app.selectSearchedBook('1.中考', '1.中考/2016初中词汇乱序版.json');
+    await app.VocabWorkbench.restoreBackup(localBackup);
+    check('本地词书备份恢复包含词条内容', app.eval('currentBookWords.length') === 1 && app.eval('currentBookWords[0]["单词"]') === 'localfixture' && $('previewBookTitle').textContent === '本地测试');
+
+    await app.selectSearchedBook('1.中考', '1.中考/2016初中词汇乱序版.json');
+    $('rangeStart').value = '21'; $('rangeEnd').value = '30'; choose('scopeMode','range');
+    const reloaded = new Promise(resolve => frame.onload = resolve);
+    frame.contentWindow.location.reload();
+    await reloaded;
+    const reopened = frame.contentWindow;
+    await waitFor(() => reopened.eval('currentBookWords.length > 0'));
+    check('刷新后自动恢复上次词书及单词范围', reopened.eval('currentBookSource') === '1.中考/2016初中词汇乱序版.json' && reopened.getSelectedWords()[0]._index === 21 && reopened.getSelectedWords().length === 10);
+  } catch (error) {
+    failures++;
+    lines.push('ERROR ' + error.stack);
+  } finally {
+    frame.remove();
+    localStorage.clear();
+    Object.entries(saved).forEach(([key, value]) => localStorage.setItem(key, value));
+    document.getElementById('results').textContent = lines.join('\n') + '\nFailures: ' + failures;
+  }
+})();
+</script>
+</html>

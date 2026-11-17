@@ -140,12 +140,20 @@
     const zh = String(word?.['释义(中文)'] || '');
     const en = String(word?.['释义(英文)'] || '');
     const output = {word: spelling, zh, en, showPhonetic: true, mode};
-    if (mode === 'en_to_zh') { output.zh = ''; output.en = ''; }
+    if (mode === 'hide_zh') output.zh = '';
+    else if (mode === 'hide_en') output.en = '';
+    else if (mode === 'en_to_zh') { output.zh = ''; output.en = ''; }
     else if (mode === 'zh_to_en') { output.word = '_'.repeat(Math.max(8, latinLength(spelling))); output.en = ''; output.showPhonetic = false; }
     else if (mode === 'first_letter') { output.word = firstLetterMask(spelling); output.showPhonetic = false; }
     else if (mode === 'missing_letters') { output.word = missingLetterMask(spelling); output.showPhonetic = false; }
     else if (mode === 'blank') { output.word = '________________'; output.zh = ''; output.en = ''; output.showPhonetic = false; }
     return output;
+  }
+
+  function resolveExerciseMode(config = {}) {
+    if (config.template !== 'cloze') return 'study';
+    if (config.exerciseMode && config.exerciseMode !== 'study') return config.exerciseMode;
+    return {zh:'hide_zh', en:'hide_en', both_def:'en_to_zh', word:'zh_to_en', first_letter:'first_letter'}[config.clozeType] || 'hide_zh';
   }
 
   function parseIntervals(value) {
@@ -233,17 +241,10 @@
   }
 
   function morphology(word) {
-    const spelling = String(word?.['单词'] || '').toLowerCase();
     const explicitRoot = explicitField(word, ['词根', 'root', '词根词缀']);
     const explicitAffix = explicitField(word, ['词缀', 'affix', '前后缀']);
     const family = explicitField(word, ['同族词', '派生词', 'family', 'wordFamily']);
-    if (explicitRoot || explicitAffix || family) return {root: explicitRoot, affix: explicitAffix, family};
-    const prefixes = ['anti','inter','trans','under','over','pre','post','re','un','dis','mis','non','sub'];
-    const suffixes = ['ation','ition','ment','ness','able','ible','less','ful','ous','ive','ize','ise','ly','er','ist','al'];
-    const prefix = prefixes.find(part => spelling.startsWith(part) && spelling.length > part.length + 3) || '';
-    const suffix = suffixes.find(part => spelling.endsWith(part) && spelling.length > part.length + 3) || '';
-    const root = spelling.slice(prefix.length, suffix ? -suffix.length : undefined);
-    return {root: root && (prefix || suffix) ? root : '', affix: [prefix && `${prefix}-`, suffix && `-${suffix}`].filter(Boolean).join(' + '), family: ''};
+    return {root: explicitRoot, affix: explicitAffix, family};
   }
 
   function renderTemplate(template, context = {}) {
@@ -392,7 +393,7 @@
   window.VocabAdvanced = Object.freeze({
     DAY, DEFAULT_INTERVALS, clamp, key, escapeHtml, hashSeed, seededShuffle, latinLength,
     difficultyScore, classifyDifficulty, englishDefinitions, wordWeight, smartPageGroups, overflowRecommendation,
-    firstLetterMask, missingLetterMask, buildPracticeWord, parseIntervals, reviewSchedule,
+    firstLetterMask, missingLetterMask, buildPracticeWord, resolveExerciseMode, parseIntervals, reviewSchedule,
     normalizeReviewItem, advanceReview, reviewPriority, bookletOrder, blankExample, morphology,
     renderTemplate, renderSafeTemplate, mergeWordbooks, exportRows, toCsv, toTsv, toAnki,
     sanitizeHttpUrl, pronunciationUrl, qrImageUrl, buildDailyPlan, estimateCost,

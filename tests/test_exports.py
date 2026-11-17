@@ -212,6 +212,40 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(response.status, 200)
             self.assertEqual(response.headers.get('Cache-Control'), 'no-store')
 
+    def test_pdf_capabilities_report_available_and_missing_browser(self):
+        for browser in ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', None):
+            with self.subTest(browser=browser), patch.object(server, 'find_browser_path', return_value=browser):
+                with self.request('/api/capabilities') as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.headers.get('Cache-Control'), 'no-store')
+                    result = json.load(response)
+                self.assertEqual(result['pdf'], bool(browser))
+                self.assertNotIn('browser', result)
+                if not browser:
+                    self.assertIn('HTML', result['message'])
+
+    def test_browser_detection_supports_macos_user_apps_and_linux_commands(self):
+        mac_paths = (
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+            '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+            os.path.expanduser('~/Applications/Chromium.app/Contents/MacOS/Chromium'),
+        )
+        for browser in mac_paths:
+            with self.subTest(browser=browser), patch.object(server.shutil, 'which', return_value=None), \
+                    patch.object(server.os.path, 'isfile', side_effect=lambda path: path == browser):
+                self.assertEqual(server.find_browser_path(), browser)
+        linux_path = '/usr/bin/google-chrome-stable'
+        with patch.object(server.shutil, 'which', side_effect=lambda name: linux_path if name == 'google-chrome-stable' else None), \
+                patch.object(server.os.path, 'isfile', side_effect=lambda path: path == linux_path):
+            self.assertEqual(server.find_browser_path(), linux_path)
+
+    def test_favicon_served_with_svg(self):
+        with self.request('/favicon.ico') as response:
+            self.assertEqual(response.status, 200)
+            self.assertIn('svg', response.headers.get('Content-Type', ''))
+            content = response.read().decode('utf-8')
+            self.assertIn('<svg', content)
+
 
 if __name__ == '__main__':
     unittest.main()

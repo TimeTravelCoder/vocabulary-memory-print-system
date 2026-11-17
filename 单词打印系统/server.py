@@ -91,7 +91,16 @@ else:
 
 def find_browser_path():
     candidates = [
-        shutil.which('msedge'), shutil.which('chrome'), shutil.which('chromium'),
+        *(shutil.which(name) for name in (
+            'msedge', 'microsoft-edge', 'google-chrome', 'google-chrome-stable',
+            'chrome', 'chromium', 'chromium-browser',
+        )),
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+        '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+        '/Applications/Chromium.app/Contents/MacOS/Chromium',
+        os.path.expanduser('~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),
+        os.path.expanduser('~/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
+        os.path.expanduser('~/Applications/Chromium.app/Contents/MacOS/Chromium'),
         r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
         r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
         os.path.expanduser(r'~\AppData\Local\Microsoft\Edge\Application\msedge.exe'),
@@ -184,6 +193,13 @@ class VocabularyPrintServer(SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
+        if path == '/api/capabilities':
+            browser = find_browser_path()
+            return self.send_json(200, {
+                'pdf': bool(browser),
+                'message': 'PDF 导出已就绪' if browser else '未检测到 Chrome、Edge 或 Chromium，可下载 HTML 或使用浏览器打印。',
+            })
+
         job_match = re.fullmatch(r'/api/export-jobs/([a-f0-9]{32})(/file)?', path)
         if job_match:
             job_id, wants_file = job_match.group(1), bool(job_match.group(2))
@@ -257,6 +273,20 @@ class VocabularyPrintServer(SimpleHTTPRequestHandler):
             self.send_header('Location', '/index.html')
             self.send_header('Connection', 'close')
             self.end_headers()
+            return
+
+        if path == '/favicon.ico':
+            icon_data = b'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<rect width="32" height="32" rx="6" fill="#2563eb"/>
+<text x="16" y="23" font-size="20" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+</svg>'''
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/svg+xml')
+            self.send_header('Content-Length', str(len(icon_data)))
+            self.send_header('Cache-Control', 'public, max-age=86400')
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            self.wfile.write(icon_data)
             return
         super().do_GET()
 

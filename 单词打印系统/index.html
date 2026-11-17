@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A4 单词记忆本·字帖打印系统</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <style>
     :root {
       --primary: #2563eb;
@@ -702,6 +703,11 @@
       background: #e2e8f0;
       color: #0f172a;
     }
+
+    [hidden] { display: none !important; }
+    .export-advanced { border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; }
+    .export-advanced > summary { cursor:pointer; font-size:12px; font-weight:600; color:#334155; }
+    .export-advanced-content { display:flex; flex-direction:column; gap:12px; padding-top:12px; }
 
     /* Direct Download Modal Elements */
     .download-plan-card {
@@ -3140,65 +3146,6 @@
       line-height: 1.6;
     }
 
-    /* Cloze / Self-test Mode */
-    .mode-cloze-zh .meaning-zh .meaning-content,
-    .mode-cloze-zh .meaning-zh-inline span,
-    .mode-cloze-zh .info-zh span,
-    .mode-cloze-zh .tb-meaning-zh span,
-    .mode-cloze-zh .academic-zh-content,
-    .mode-cloze-zh .academic-zh-line span:not(.academic-label),
-    .mode-cloze-zh .minimal-zh,
-    .mode-cloze-zh .split-zh,
-    .mode-cloze-zh .dict-zh,
-    .mode-cloze-zh .foldable-zh,
-    .mode-cloze-zh .grid-zh,
-    .mode-cloze-zh .compact-zh,
-    .mode-cloze-zh .compact-zh span {
-      visibility: hidden;
-    }
-    .mode-cloze-en .meaning-en .meaning-content,
-    .mode-cloze-en .info-en span,
-    .mode-cloze-en .tb-meaning-en span,
-    .mode-cloze-en .academic-en-line span:not(.academic-label),
-    .mode-cloze-en .minimal-en,
-    .mode-cloze-en .split-en,
-    .mode-cloze-en .dict-en,
-    .mode-cloze-en .foldable-en,
-    .mode-cloze-en .grid-en,
-    .mode-cloze-en .compact-en,
-    .mode-cloze-en .compact-en span {
-      visibility: hidden;
-    }
-    .mode-cloze-both_def .academic-zh-line,
-    .mode-cloze-both_def .academic-en-line,
-    .mode-cloze-both_def .meaning-zh,
-    .mode-cloze-both_def .meaning-en,
-    .mode-cloze-both_def .minimal-defs,
-    .mode-cloze-both_def .split-zh,
-    .mode-cloze-both_def .split-en,
-    .mode-cloze-both_def .tb-meaning-zh,
-    .mode-cloze-both_def .tb-meaning-en,
-    .mode-cloze-both_def .dict-defs,
-    .mode-cloze-both_def .foldable-defs,
-    .mode-cloze-both_def .grid-def-cell,
-    .mode-cloze-both_def .compact-zh,
-    .mode-cloze-both_def .compact-en,
-    .mode-cloze-both_def .word-meaning-box-single {
-      visibility: hidden;
-    }
-    .mode-cloze-word .word-text,
-    .mode-cloze-word .c-word,
-    .mode-cloze-word .academic-word,
-    .mode-cloze-word .minimal-word,
-    .mode-cloze-word .split-word,
-    .mode-cloze-word .tb-word,
-    .mode-cloze-word .dict-word,
-    .mode-cloze-word .foldable-word,
-    .mode-cloze-word .grid-word,
-    .mode-cloze-word .compact-word {
-      visibility: hidden;
-    }
-
     /* Binding Margin Modes */
     .a4-page.margin-left {
       padding: 8mm 8mm 7mm 20mm !important;
@@ -3305,6 +3252,150 @@
       gap: 10px;
     }
 
+    .mobile-view-switch { display:none; }
+    .preview-canvas, .preview-scroll-area { min-width:0; min-height:0; }
+    .preview-scroll-area { align-items:stretch; }
+    .preview-page-frame { position:relative; flex:none; margin-inline:auto; }
+    .preview-page-frame > .a4-page { position:absolute; top:0; left:0; transform-origin:top left; margin:0 !important; }
+    .compact-options { border:1px solid #e2e8f0; border-radius:6px; padding:8px; }
+    .compact-options > summary { font-size:12px; font-weight:600; color:#475569; cursor:pointer; }
+    .compact-options > :not(summary) { margin-top:8px; }
+    .recent-books { display:flex; gap:6px; flex-wrap:wrap; }
+    .recent-books button { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; padding:7px 9px; font-size:12px; cursor:pointer; }
+    .resume-action { width:100%; text-align:left; padding:9px; border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; border-radius:6px; cursor:pointer; font-size:12px; }
+    .preview-toolbar { min-height:44px; height:auto; flex-shrink:0; gap:10px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; }
+    .preview-info { min-width:0; flex-wrap:wrap; gap:8px; }
+    #previewBookTitle { overflow-wrap:anywhere; }
+    @media screen and (max-width:900px) {
+      body { flex-direction:column; height:100dvh; }
+      .mobile-view-switch { display:flex; align-items:center; flex:none; gap:6px; padding:8px 12px; padding-top:max(8px, env(safe-area-inset-top)); background:#0f172a; }
+      .mobile-view-switch button { flex:1; min-height:40px; border:1px solid #475569; border-radius:7px; background:#1e293b; color:white; font-size:14px; cursor:pointer; }
+      .mobile-view-switch button[aria-pressed=true] { background:#2563eb; border-color:#60a5fa; }
+      .mobile-view-switch #mobileDownload { flex:.7; background:#047857; }
+      .sidebar { width:100%; min-width:0; flex:1; min-height:0; height:auto; border:0; }
+      .sidebar-body { padding:12px; }
+      .sidebar-footer { padding-bottom:max(10px, env(safe-area-inset-bottom)); }
+      .preview-canvas { flex:1; height:auto; }
+      body:not([data-mobile-view=preview]) .preview-canvas { display:none; }
+      body[data-mobile-view=preview] .sidebar { display:none; }
+      .preview-toolbar { padding:10px 12px; }
+      .preview-info { width:100%; font-size:12px; }
+      .preview-zoom { flex-wrap:wrap; }
+      .preview-zoom button { min-height:36px; min-width:36px; }
+      .preview-scroll-area { padding:16px 12px; align-items:stretch; }
+      .modal-backdrop { padding:10px; }
+      .modal-box { max-height:calc(100dvh - 20px); }
+      .modal-body { padding:12px; }
+      .export-scope { flex-wrap:wrap; gap:10px !important; }
+      .radio-pill-group label > span { min-height:36px; }
+      input, select, textarea { max-width:100%; }
+      .word-manager { padding:12px; width:96vw; }
+      .word-manager th, .word-manager td { padding:6px; }
+    }
+
+    /* Interactive Card Screen Actions */
+    .spacious-word-card,
+    .word-card-academic,
+    .word-card-classic,
+    .top-bottom-word-card,
+    .word-card-minimal,
+    .word-card-split,
+    .word-card-table,
+    .word-card-dict,
+    .word-card-foldable,
+    .word-card-grid,
+    .word-card-compact {
+      position: relative;
+    }
+
+    .card-screen-actions {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease-in-out;
+      z-index: 10;
+    }
+
+    .spacious-word-card:hover .card-screen-actions,
+    .word-card-academic:hover .card-screen-actions,
+    .word-card-classic:hover .card-screen-actions,
+    .top-bottom-word-card:hover .card-screen-actions,
+    .word-card-minimal:hover .card-screen-actions,
+    .word-card-split:hover .card-screen-actions,
+    .word-card-table:hover .card-screen-actions,
+    .word-card-dict:hover .card-screen-actions,
+    .word-card-foldable:hover .card-screen-actions,
+    .word-card-grid:hover .card-screen-actions,
+    .word-card-compact:hover .card-screen-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-card-action {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.95);
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-card-action:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .btn-card-action.btn-star.starred {
+      color: #eab308;
+      border-color: #fde047;
+      background: #fefce8;
+    }
+
+    .btn-card-action.btn-exclude:hover {
+      color: #ef4444;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .preview-overflow-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #92400e;
+    }
+
+    .preview-overflow-alert .btn-quick-fix {
+      background: #f59e0b;
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preview-overflow-alert .btn-quick-fix:hover {
+      background: #d97706;
+    }
+
     /* Print media styling */
     @page {
       size: A4 portrait;
@@ -3324,7 +3415,7 @@
         display: block !important;
       }
 
-      .no-print, .sidebar, .preview-toolbar {
+      .no-print, .sidebar, .preview-toolbar, .mobile-view-switch {
         display: none !important;
       }
 
@@ -3336,6 +3427,8 @@
         display: block !important;
       }
 
+      .preview-page-frame { display:contents !important; }
+      .preview-page-frame > .a4-page { position:static !important; }
       .a4-page {
         box-shadow: none !important;
         margin: 0 !important;
@@ -3359,8 +3452,14 @@
 </head>
 <body>
 
+  <nav class="mobile-view-switch no-print" aria-label="工作台视图">
+    <button id="mobileSettings" type="button" aria-pressed="true" aria-controls="settingsPanel">设置</button>
+    <button id="mobilePreview" type="button" aria-pressed="false" aria-controls="previewPanel">预览</button>
+    <button id="mobileDownload" type="button">下载</button>
+  </nav>
+
   <!-- Left Sidebar Controls -->
-  <aside class="sidebar no-print">
+  <aside class="sidebar no-print" id="settingsPanel">
     <div class="sidebar-header">
       <h1>单词记忆本</h1>
       <p>A4 排版、抄写与复习打印</p>
@@ -3407,9 +3506,32 @@
               <select id="bookSelect"></select>
             </div>
           </div>
+          <div id="recentBookArea" hidden>
+            <label style="font-size:12px;">最近使用</label>
+            <div id="recentBooks" class="recent-books"></div>
+          </div>
+          <button id="resumeLastBook" class="resume-action" type="button" hidden></button>
+          <p id="bookLoadNotice" role="status" hidden style="font-size:11px;color:#92400e;line-height:1.5;"></p>
           <div style="display:flex; justify-content:flex-end; margin-top:-3px;">
             <button type="button" id="btnOpenFile" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:10.5px; text-decoration:underline;">导入本地 JSON</button>
           </div>
+        </section>
+
+        <!-- ⚡ 场景快捷预设 -->
+        <section class="sidebar-card" id="scenarioPresetSection">
+          <div class="sidebar-card-header">
+            <strong><span>⚡</span> 场景快捷排版预设</strong>
+            <small>一键切换常用场景</small>
+          </div>
+          <div class="scenario-presets-grid">
+            <button type="button" class="scenario-btn active" data-preset="exam"><strong>🎯 备考冲刺</strong><span>10词·学术蓝·打卡</span></button>
+            <button type="button" class="scenario-btn" data-preset="reading"><strong>📖 深度精读</strong><span>4词·完整释义·分页</span></button>
+            <button type="button" class="scenario-btn" data-preset="cloze"><strong>✏️ 默写自测</strong><span>12词·首字母提示·素黑</span></button>
+            <button type="button" class="scenario-btn" data-preset="calligraphy"><strong>✍️ 规范字帖</strong><span>4词·四线格·护眼绿</span></button>
+            <button type="button" class="scenario-btn" data-preset="journal"><strong>🌱 极简手账</strong><span>8词·黄金双栏·牛津棕</span></button>
+            <button type="button" class="scenario-btn" data-preset="economy"><strong>🍃 节省纸墨</strong><span>12词·黑白省墨·无封面</span></button>
+          </div>
+          <button id="applyEconomyLayout" type="button" style="display:none;" aria-hidden="true"></button>
         </section>
 
         <!-- 2. 记忆模板与抄写自选 -->
@@ -3442,8 +3564,21 @@
             </div>
           </div>
 
+          <div class="form-group" id="clozeSubGroup" style="display:none;">
+            <label for="exerciseMode">默写方式</label>
+            <select id="exerciseMode">
+              <option value="study" hidden>选择默写方式</option>
+              <option value="hide_zh">隐藏中文释义</option>
+              <option value="hide_en">隐藏英文释义</option>
+              <option value="en_to_zh">英译中（隐藏全部释义）</option>
+              <option value="zh_to_en">中译英（隐藏单词与英释）</option>
+              <option value="first_letter">首字母提示</option>
+              <option value="missing_letters">隔字母挖空</option>
+              <option value="blank">完全空白</option>
+            </select>
+          </div>
           <!-- 默写挖空选项 -->
-          <div class="form-group" id="clozeSubGroup" style="display: none;">
+          <div class="form-group" id="legacyClozeSettings" hidden aria-hidden="true" style="display: none;">
             <label>默写挖空遮挡设置</label>
             <div class="radio-pill-group three-cols" style="flex-wrap: wrap;">
               <label>
@@ -3584,9 +3719,16 @@
           </div>
 
           <div class="form-group">
-            <label for="layoutPriority">排版优先方式</label>
-            <select id="layoutPriority">
-              <option value="fixed" selected>固定每页数量（推荐）</option>
+            <label for="layoutPreset">快速排版</label>
+            <select id="layoutPreset">
+              <option value="custom">自定义设置</option>
+              <option value="comfort">书写舒适 · 8词/页 · 标准字号</option>
+              <option value="economy">节省纸张 · 12词/页 · 黑白无封面</option>
+              <option value="reading">完整释义 · 4词/页 · 自动分页</option>
+            </select>
+            <label for="layoutPriority" hidden>旧版分页偏好</label>
+            <select id="layoutPriority" hidden aria-hidden="true">
+              <option value="fixed" selected>按设定数量排版</option>
               <option value="content">内容完整优先（允许自动分页）</option>
             </select>
             <label for="wordsPerPageInput">
@@ -3609,19 +3751,33 @@
               <span>当前已生效：<strong>10</strong> 词/页</span>
             </div>
             <div style="font-size: 10.5px; color: #64748b; margin-top: 3px;">
-              固定数量模式会关闭智能密度；内容完整模式下，每页数量是上限，长释义可能自动减少。
+              调整数量会保留释义和智能密度设置。完整释义或智能分页开启时，长内容可能减少每页词数。
             </div>
           </div>
         </section>
 
         <!-- 5. 打印范围 -->
-        <section class="sidebar-card">
+        <section class="sidebar-card" id="scopeSection">
           <div class="sidebar-card-header">
-            <strong><span>🎯</span> 学习与打印范围</strong>
-            <small>批次断点·单天·区间·全本</small>
+            <strong><span>🎯</span> 学习进度与打印范围</strong>
+            <span class="pc-badge" id="pcBadge">未开始</span>
           </div>
 
-          <div class="form-group">
+          <div class="progress-card" id="progressCard">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="pcProgressBar" style="width: 0%;"></div></div>
+            <div class="progress-stats">
+              <span id="pcStatsText">尚未打印</span>
+              <span id="pcDateText" style="color:#94a3b8;"></span>
+            </div>
+            <button type="button" class="btn-continue" id="btnContinueBatch">接续打印下 5 页</button>
+            <div class="progress-links">
+              <button type="button" class="link-btn" id="btnMarkPrinted">确认当前范围已打印</button>
+              <button type="button" class="link-btn" id="btnOpenHistory">打印档案</button>
+              <button type="button" class="link-btn text-danger" id="btnResetProgress">重置</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
             <label>范围模式</label>
             <div class="radio-pill-group four-cols">
               <label>
@@ -3677,10 +3833,21 @@
 
           <div class="form-group" id="dayScopeBox" style="display: none;">
             <label>
-              选择学习天数 / 批次
-              <span class="badge" id="dayRangeBadge">每天刚好1页</span>
+              选择学习天数
+              <span class="badge" id="dayRangeBadge">每日 30 词</span>
             </label>
-            <select id="daySelect"></select>
+            <label for="dayWordCount">每日学习词数</label>
+            <input id="dayWordCount" type="number" min="1" max="1000" value="30">
+            <div style="margin: 4px 0 6px; padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+              <div style="font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 3px;">📅 按截止日期倒推每日词数</div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <input type="date" id="quickPlanDeadline" style="flex: 1; font-size: 11px; padding: 3px 5px;">
+                <button type="button" id="btnCalcDailyWords" style="font-size: 11px; padding: 4px 8px; background: #3b82f6; color: #fff; border: none; border-radius: 4px; cursor: pointer; white-space: nowrap;">测算词数</button>
+              </div>
+              <div id="quickPlanResult" style="font-size: 10.5px; color: #0284c7; margin-top: 3px; display: none;"></div>
+            </div>
+            <select id="daySelect" aria-label="选择学习日"></select>
+            <small>学习范围与每页排版词数独立，调整密度不会改变当天单词。</small>
           </div>
 
           <div class="form-group" id="rangeScopeBox" style="display: none;">
@@ -3706,6 +3873,15 @@
           </div>
         </section>
 
+        <section class="sidebar-card" id="selectionSection">
+          <div class="sidebar-card-header"><strong>本次打印单词</strong></div>
+          <p id="filterStats" role="status" style="font-size:12px;line-height:1.6;"></p>
+          <div class="feature-actions">
+            <button id="manageWords" type="button">自选单词与错词</button>
+            <button id="resetFilters" type="button">重置筛选</button>
+          </div>
+        </section>
+
         <!-- 6. 外观与版式风格 -->
         <section class="sidebar-card" id="appearanceSection">
           <div class="sidebar-card-header">
@@ -3716,7 +3892,7 @@
           <!-- 卡片排版设计风格 -->
           <div class="form-group">
             <label>卡片风格</label>
-            <div class="radio-pill-group four-cols">
+            <div class="radio-pill-group three-cols">
               <label>
                 <input type="radio" name="cardStyle" value="academic" checked>
                 <span>学术精装</span>
@@ -3726,30 +3902,35 @@
                 <span>极简手账</span>
               </label>
               <label>
-                <input type="radio" name="cardStyle" value="split">
-                <span>黄金双栏</span>
-              </label>
-              <label>
-                <input type="radio" name="cardStyle" value="classic">
-                <span>经典线框</span>
-              </label>
-              <label>
-                <input type="radio" name="cardStyle" value="dictionary">
-                <span>现代词典</span>
-              </label>
-              <label>
-                <input type="radio" name="cardStyle" value="foldable">
-                <span>对折默写</span>
-              </label>
-              <label>
-                <input type="radio" name="cardStyle" value="grid">
-                <span>康奈尔网格</span>
-              </label>
-              <label>
                 <input type="radio" name="cardStyle" value="compact">
                 <span>高效备考</span>
               </label>
             </div>
+            <details class="compact-options" id="more-cardStyle">
+              <summary>更多卡片风格</summary>
+              <div class="radio-pill-group three-cols">
+                <label>
+                <input type="radio" name="cardStyle" value="split">
+                <span>黄金双栏</span>
+              </label>
+                <label>
+                <input type="radio" name="cardStyle" value="classic">
+                <span>经典线框</span>
+              </label>
+                <label>
+                <input type="radio" name="cardStyle" value="dictionary">
+                <span>现代词典</span>
+              </label>
+                <label>
+                <input type="radio" name="cardStyle" value="foldable">
+                <span>对折默写</span>
+              </label>
+                <label>
+                <input type="radio" name="cardStyle" value="grid">
+                <span>康奈尔网格</span>
+              </label>
+              </div>
+            </details>
             <div style="font-size: 10.5px; color: #64748b; margin-top: 3px;">
               排版结构：学术精装、经典线框、极简手账为经典<strong>上下结构</strong>；黄金双栏、对折默写为<strong>左右双栏</strong>。
             </div>
@@ -3771,19 +3952,24 @@
                 <input type="radio" name="paperTheme" value="mono">
                 <span><span class="theme-dot" style="background: #0f172a;"></span>素墨黑</span>
               </label>
-              <label>
+            </div>
+            <details class="compact-options" id="more-paperTheme">
+              <summary>更多纸张配色</summary>
+              <div class="radio-pill-group three-cols">
+                <label>
                 <input type="radio" name="paperTheme" value="amber">
                 <span><span class="theme-dot" style="background: #d97706;"></span>牛津棕</span>
               </label>
-              <label>
+                <label>
                 <input type="radio" name="paperTheme" value="purple">
                 <span><span class="theme-dot" style="background: #7c3aed;"></span>雅致紫</span>
               </label>
-              <label>
+                <label>
                 <input type="radio" name="paperTheme" value="coral">
                 <span><span class="theme-dot" style="background: #ea580c;"></span>珊瑚橙</span>
               </label>
-            </div>
+              </div>
+            </details>
           </div>
 
           <!-- 字体大小 / 单词字号 -->
@@ -3924,7 +4110,7 @@
           </div>
 
           <div class="feature-grid">
-            <div class="feature-field">
+            <div class="feature-field" style="display:none;" aria-hidden="true">
               <label for="bindingMode">装订方向增强</label>
               <select id="bindingMode">
                 <option value="none">使用基础页边距</option>
@@ -3933,7 +4119,7 @@
                 <option value="top">上装订</option>
               </select>
             </div>
-            <div class="feature-field">
+            <div class="feature-field wide">
               <label for="printDuplex">双面装订翻页</label>
               <select id="printDuplex">
                 <option value="off">单面打印</option>
@@ -4008,7 +4194,7 @@
 
           <div style="display: flex; flex-direction: column; gap: 6px;">
             <label class="checkbox-item">
-              <input type="checkbox" id="optCover" checked>
+              <input type="checkbox" id="optCover">
               <span>生成精美专属 A4 封面页</span>
             </label>
             <label class="checkbox-item">
@@ -4017,7 +4203,7 @@
             </label>
             <label class="checkbox-item">
               <input id="showMorphology" type="checkbox">
-              <span>显示词根、词缀和同族词（有字段时优先）</span>
+              <span>显示词书提供的词根、词缀和同族词</span>
             </label>
             <label class="checkbox-item">
               <input id="showPronunciationQr" type="checkbox">
@@ -4030,16 +4216,6 @@
             <div class="feature-field"><label for="className">班级 / 考期</label><input id="className" maxlength="40" placeholder="例如：考研一班"></div>
             <div class="feature-field wide"><label for="customHeader">自定义页眉内容</label><input id="customHeader" maxlength="120" placeholder="{book} · {student} · {date}"></div>
             <div class="feature-field wide"><label for="customFooter">自定义页脚内容</label><input id="customFooter" maxlength="120" placeholder="{class} · 第 {page}/{pages} 页"></div>
-            <div class="feature-field"><label for="exerciseMode">附加自测模式</label>
-              <select id="exerciseMode">
-                <option value="study">关闭附加自测</option>
-                <option value="en_to_zh">英译中练习</option>
-                <option value="zh_to_en">中译英练习</option>
-                <option value="first_letter">首字母提示</option>
-                <option value="missing_letters">隔字母挖空</option>
-                <option value="blank">完全空白</option>
-              </select>
-            </div>
             <div class="feature-field"><label for="exampleMode">例句呈现</label>
               <select id="exampleMode">
                 <option value="off">不显示例句</option>
@@ -4066,26 +4242,7 @@
 
       <!-- ================= TAB 3: 工具与复习 ================= -->
       <div class="sidebar-tab-content" id="tab-tools" role="tabpanel" aria-labelledby="tab-btn-tools">
-        <!-- 1. 快捷方案与场景预设 -->
-        <section class="sidebar-card">
-          <div class="sidebar-card-header">
-            <strong><span>⚡</span> 场景预设与快捷方案</strong>
-            <small>考研·练字·默写·手账</small>
-          </div>
-
-          <div class="scenario-presets-grid">
-            <button type="button" class="scenario-btn" data-preset="exam"><strong>考研冲刺</strong><span>10词·学术蓝·艾宾浩斯</span></button>
-            <button type="button" class="scenario-btn" data-preset="calligraphy"><strong>书法练字</strong><span>4词·四线格·护眼绿</span></button>
-            <button type="button" class="scenario-btn" data-preset="cloze"><strong>自测默写</strong><span>12词·首字母提示·素黑</span></button>
-            <button type="button" class="scenario-btn" data-preset="journal"><strong>便携手账</strong><span>8词·双栏·牛津棕</span></button>
-          </div>
-
-          <div class="feature-actions" style="margin-top: 6px;">
-            <button id="applyEconomyLayout" type="button">一键省纸排版（12词/页·无封面）</button>
-          </div>
-        </section>
-
-        <!-- 2. 个人方案管理 -->
+        <!-- 1. 个人方案管理 -->
         <section class="sidebar-card">
           <div class="sidebar-card-header">
             <strong><span>💾</span> 方案存档与管理</strong>
@@ -4140,8 +4297,7 @@
             </select>
           </div>
 
-          <p id="filterStats" role="status" style="margin: 3px 0;"></p>
-          <button id="manageWords" type="button" style="width: 100%; font-weight: 600;">自选单词与错词列表</button>
+          <p class="feature-help">当前筛选摘要和单词管理已移到“内容与排版”。</p>
 
           <details style="margin-top: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #fafafa;">
             <summary style="font-size: 11px; color: #475569; cursor: pointer; font-weight: 600;">排除已掌握熟词与词书合并</summary>
@@ -4150,8 +4306,18 @@
               <textarea id="familiarWords" rows="3" placeholder="a, an, to&#10;look up" style="margin-top: 3px; font-size: 11px;"></textarea>
             </div>
             <div style="margin-top: 6px; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-              <label for="mergeBookSelect" style="font-size: 10.5px; color: #475569; font-weight: 600;">合并第二本词书</label>
-              <select id="mergeBookSelect" aria-label="待合并词书" style="margin-top: 3px;"><option value="">选择第二本内置词书</option></select>
+              <label for="mergeBookSearch" style="font-size: 10.5px; color: #475569; font-weight: 600;">合并第二本词书（快速搜索 957 本）</label>
+              <input type="text" id="mergeBookSearch" placeholder="输入关键字快速搜索 957 本词书…" style="width: 100%; box-sizing: border-box; font-size: 11px; margin-top: 3px; margin-bottom: 4px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px;">
+              <select id="mergeBookSelect" aria-label="待合并词书" style="margin-top: 2px;"><option value="">选择第二本内置词书</option></select>
+              <div class="feature-field" style="margin-top: 4px;">
+                <label for="multiBookMode" style="font-size: 10.5px; color: #475569;">合并与筛选规则</label>
+                <select id="multiBookMode">
+                  <option value="union">并集：全部词条</option>
+                  <option value="shared">共同出现：至少两本</option>
+                  <option value="intersection">交集：每本都出现</option>
+                  <option value="unique">独有：仅一本出现</option>
+                </select>
+              </div>
               <div class="feature-actions" style="margin-top: 4px;">
                 <button id="mergeRemote" type="button">合并到当前词书</button>
                 <button id="mergeLocal" type="button">合并本地 JSON</button>
@@ -4201,34 +4367,17 @@
           </div>
         </section>
 
-        <!-- 5. 学习进度与每日任务 -->
+        <!-- 4. 学习计划与每日任务 -->
         <section class="sidebar-card" id="progressSection">
           <div class="sidebar-card-header">
-            <strong><span>📊</span> 学习进度与每日任务</strong>
-            <span class="pc-badge" id="pcBadge">未开始</span>
-          </div>
-
-          <div class="progress-card" id="progressCard">
-            <div class="progress-bar-bg"><div class="progress-bar-fill" id="pcProgressBar" style="width: 0%;"></div></div>
-            <div class="progress-stats">
-              <span id="pcStatsText">尚未打印</span>
-              <span id="pcDateText" style="color:#94a3b8;"></span>
-            </div>
-            <button type="button" class="btn-continue" id="btnContinueBatch">接续打印下 5 页</button>
-            <div class="progress-links">
-              <button type="button" class="link-btn" id="btnMarkPrinted">标记已打</button>
-              <button type="button" class="link-btn" id="btnOpenHistory">打印档案</button>
-              <button type="button" class="link-btn text-danger" id="btnResetProgress">重置</button>
-            </div>
+            <strong><span>📅</span> 学习计划与每日任务</strong>
+            <small>制定长期计划·分册打包</small>
           </div>
 
           <div class="feature-grid" style="margin-top: 6px;">
             <div class="feature-field"><label for="planStartDate">计划开始日期</label><input id="planStartDate" type="date"></div>
             <div class="feature-field"><label for="planDeadline">目标完成日期</label><input id="planDeadline" type="date"></div>
             <div class="feature-field"><label for="dailyWordTarget">每日目标词数</label><input id="dailyWordTarget" type="number" min="1" max="1000" value="30"></div>
-            <div class="feature-field"><label for="printCopies">打印份数</label><input id="printCopies" type="number" min="1" max="100" value="1"></div>
-            <div class="feature-field"><label for="paperPrice">每张纸单价 (元)</label><input id="paperPrice" type="number" min="0" max="100" step="0.01" value="0.10"></div>
-            <div class="feature-field"><label for="inkPrice">每面墨水成本 (元)</label><input id="inkPrice" type="number" min="0" max="100" step="0.01" value="0.05"></div>
           </div>
 
           <div class="feature-actions" style="margin-top: 5px;">
@@ -4237,7 +4386,15 @@
             <button id="downloadDailyPlan" type="button">下载任务分册</button>
           </div>
           <div id="dailyPlanReport" class="feature-report" role="status">设置日期或每日词数后生成计划。</div>
-          <div id="costReport" class="feature-report" role="status">打印成本将在排版后自动估算。</div>
+          <details class="compact-options">
+            <summary>打印成本估算（可选）</summary>
+            <div class="feature-grid">
+            <div class="feature-field"><label for="printCopies">打印份数</label><input id="printCopies" type="number" min="1" max="100" value="1"></div>
+            <div class="feature-field"><label for="paperPrice">每张纸单价 (元)</label><input id="paperPrice" type="number" min="0" max="100" step="0.01" value="0.10"></div>
+            <div class="feature-field"><label for="inkPrice">每面墨水成本 (元)</label><input id="inkPrice" type="number" min="0" max="100" step="0.01" value="0.05"></div>
+            </div>
+            <div id="costReport" class="feature-report" role="status">打印成本将在排版后自动估算。</div>
+          </details>
         </section>
 
         <!-- 6. 导出中心与排版体检 -->
@@ -4255,15 +4412,6 @@
           <details style="margin-top: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #fafafa;">
             <summary style="font-size: 11px; color: #475569; cursor: pointer; font-weight: 600;">批量多词书打包导出队列</summary>
             <div class="feature-field" style="margin-top: 6px;">
-              <label for="multiBookMode">多词书筛选规则</label>
-              <select id="multiBookMode">
-                <option value="union">并集：全部词条</option>
-                <option value="shared">共同出现：至少两本</option>
-                <option value="intersection">交集：每本都出现</option>
-                <option value="unique">独有：仅一本出现</option>
-              </select>
-            </div>
-            <div class="feature-field" style="margin-top: 4px;">
               <label for="batchBookSelect">批量选择词书（Ctrl/Shift 多选，最多10本）</label>
               <select id="batchBookSelect" multiple aria-label="批量导出词书"></select>
             </div>
@@ -4292,6 +4440,13 @@
       <button class="btn-secondary-print" id="btnPrint">
         浏览器打印
       </button>
+      <div id="printConfirmation" hidden role="status" style="font-size:12px;line-height:1.5;padding:8px;background:#eff6ff;border-radius:6px;">
+        <p id="printConfirmationText"></p>
+        <div class="feature-actions" style="margin-top:6px;">
+          <button type="button" id="confirmPrinted">确认已打印</button>
+          <button type="button" id="dismissPrinted">未打印 / 稍后</button>
+        </div>
+      </div>
       <div class="status-bar">
         <span id="pageCountStatus">正在生成预览...</span>
         <span>A4 · 自动排版</span>
@@ -4300,20 +4455,26 @@
   </aside>
 
   <!-- Right Preview Canvas -->
-  <main class="preview-canvas">
+  <main class="preview-canvas" id="previewPanel">
     <div class="preview-toolbar no-print">
       <div class="preview-info">
         <span id="previewBookTitle">加载中...</span>
         <span style="color: #64748b;">|</span>
         <span id="previewPageIndicator">共 0 页</span>
+        <div id="previewOverflowAlert" class="preview-overflow-alert" style="display: none;">
+          <span class="overflow-icon">⚠️</span>
+          <span id="previewOverflowMsg">排版空间紧张</span>
+          <button type="button" id="btnQuickLayoutFix" class="btn-quick-fix">一键优化</button>
+        </div>
         <button id="btnScrollToWords" type="button" style="background:#0284c7; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:8px; font-weight:600;" title="点击直接滚动到单词卡片内容页">直达单词页 ↓</button>
         <button id="btnScrollToCover" type="button" style="background:#64748b; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:4px; font-weight:600;" title="点击滚动到封面">查看封面 ↑</button>
       </div>
       <div class="preview-zoom">
         <span style="font-size: 12px; color: #94a3b8;">缩放:</span>
-        <button id="zoomOut">-</button>
+        <button id="zoomFit" type="button" style="width:auto;padding:0 8px;">适应宽度</button>
+        <button id="zoomOut" aria-label="缩小预览">-</button>
         <span id="zoomLevel" style="font-size: 12px; min-width: 42px; text-align: center;">75%</span>
-        <button id="zoomIn">+</button>
+        <button id="zoomIn" aria-label="放大预览">+</button>
         <button id="zoomReset" style="width: auto; padding: 0 8px; font-size: 11px;">100%</button>
       </div>
     </div>
@@ -4341,13 +4502,13 @@
   </div>
 
   <!-- 直接下载与防卡死导出弹窗 -->
-  <div class="modal-backdrop no-print" id="directDownloadModal" style="display: none;">
+  <div class="modal-backdrop no-print" id="directDownloadModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" style="display: none;">
     <div class="modal-box" style="max-width: 680px;">
       <div class="modal-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0;">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <h3 style="color: #065f46; font-size: 15px;">统一导出中心</h3>
+          <h3 id="exportModalTitle" style="color: #065f46; font-size: 15px;">导出学习资料</h3>
         </div>
-        <button type="button" class="modal-close" id="btnCloseDirectDownload">&times;</button>
+        <button type="button" class="modal-close" id="btnCloseDirectDownload" aria-label="关闭导出窗口">&times;</button>
       </div>
       
       <div class="modal-body" style="gap: 12px;">
@@ -4362,194 +4523,172 @@
           </div>
           
           <!-- 导出范围选择：整本书籍 vs 当前分批范围 -->
-          <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; align-items: center; gap: 16px; font-size: 12px;">
+          <div class="export-scope" style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; align-items: center; gap: 16px; font-size: 12px;">
             <span style="font-weight: 600; color: #334155;">下载范围:</span>
             <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-              <input type="radio" name="downloadScopeChoice" value="all" checked id="dlScopeAll">
+              <input type="radio" name="downloadScopeChoice" value="all" id="dlScopeAll">
               <span id="dlScopeAllLabel">全书完整内容</span>
             </label>
             <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-              <input type="radio" name="downloadScopeChoice" value="current" id="dlScopeCurrent">
+              <input type="radio" name="downloadScopeChoice" value="current" checked id="dlScopeCurrent">
               <span id="dlScopeCurrentLabel">当前选定范围</span>
             </label>
           </div>
         </div>
 
-        <div class="download-plan-card" style="border-left:3px solid #7c3aed;">
-          <div class="download-plan-header"><span class="download-plan-title">快速导出其他格式</span></div>
-          <div class="download-plan-desc">使用当前筛选范围，直接导出复习数据或学习报告。</div>
-          <div class="feature-actions" style="margin-top:7px;">
-            <button id="exportCsv" type="button">CSV</button>
-            <button id="exportAnki" type="button">Anki TSV</button>
-            <button id="exportLearningReport" type="button">学习报告</button>
-          </div>
-        </div>
-
-        <!-- 提示条：防卡死原理 -->
-        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 8px 12px; font-size: 11px; color: #065f46; line-height: 1.5;">
-          <strong>防卡死机制生效中：</strong>采用本地后台静默排版导出，不占用浏览器打印预览进程，数百页超大词库也不会发生“网页无响应”或崩溃现象。
-        </div>
-
-        <!-- 方案 1: 直接下载高清 PDF (推荐) -->
         <div class="download-plan-card">
-          <div class="download-plan-header">
-            <span class="download-plan-title">
-              方案一：直接生成并下载 PDF 文件
-              <span style="background: #059669; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: normal;">推荐首选</span>
-            </span>
-          </div>
-          <div class="download-plan-desc">
-            由后台引擎自动将完整排版转为标准 A4 矢量 PDF，不弹出任何打印预览窗口，生成完毕后直接下载到本地，支持所有打印机高清输出。
-          </div>
-          <div class="download-plan-action">
-            <button type="button" class="btn-action-emerald" id="btnDownloadFullPdf">
-              开始生成并下载完整 PDF 文件
-            </button>
-            <span style="font-size: 11px; color: #94a3b8;" id="pdfEstimateTimeHint">（预计耗时约 2~4 秒）</span>
+          <label for="exportFormat" style="font-size:12px;font-weight:600;">文件格式</label>
+          <select id="exportFormat" style="width:100%;margin:8px 0;padding:9px;border:1px solid #cbd5e1;border-radius:5px;">
+            <option value="pdf">PDF · 适合直接打印</option>
+            <option value="html">HTML · 可离线打开并打印</option>
+          </select>
+          <p id="pdfCapabilityStatus" role="status" style="font-size:12px;color:#475569;margin-bottom:10px;">正在检查 PDF 导出环境…</p>
+          <div class="download-plan-action" style="flex-wrap:wrap;">
+            <button type="button" class="btn-action-emerald" id="btnDownloadFullPdf" disabled>下载 PDF</button>
+            <span style="font-size:11px;color:#64748b;" id="pdfEstimateTimeHint"></span>
           </div>
         </div>
+        <details id="advancedExport" class="export-advanced">
+          <summary>更多导出选项：分卷、练习版、学习数据</summary>
+          <div class="export-advanced-content">
+            <div class="download-plan-card" style="border-left:3px solid #7c3aed;">
+              <div class="download-plan-header"><span class="download-plan-title">快速导出其他格式</span></div>
+              <div class="download-plan-desc">使用当前筛选范围，直接导出复习数据或学习报告。</div>
+              <div class="feature-actions" style="margin-top:7px;">
+                <button id="exportCsv" type="button">CSV</button>
+                <button id="exportAnki" type="button">Anki TSV</button>
+                <button id="exportLearningReport" type="button">学习报告</button>
+              </div>
+            </div>
 
-        <!-- 方案 2: 大词库智能分卷与定制分册导出 -->
-        <div class="download-plan-card" style="border-left: 3px solid #0284c7;">
-          <div class="download-plan-header">
-            <span class="download-plan-title">
-              方案二：大词库智能分卷与定制分册导出
-              <span style="background: #e0f2fe; color: #0369a1; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: normal;">多维度切分·防卡纸·科学装订</span>
-            </span>
-          </div>
-          <div class="download-plan-desc">
-            按页数、学习周期或自定义区间切分。可下载目标分卷，也可使用“打包全部分卷”按钮。
-          </div>
+            <!-- 方案 2: 大词库智能分卷与定制分册导出 -->
+            <div class="download-plan-card" style="border-left: 3px solid #0284c7;">
+              <div class="download-plan-header">
+                <span class="download-plan-title">
+                  分卷导出
+                  <span style="background: #e0f2fe; color: #0369a1; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: normal;">按页数或学习周期</span>
+                </span>
+              </div>
+              <div class="download-plan-desc">
+                按页数、学习周期或自定义区间切分。可下载目标分卷，也可使用“打包全部分卷”按钮。
+              </div>
 
-          <!-- 切分维度单选 -->
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 10px; margin-bottom: 9px;">
-            <div style="font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 5px;">切分方式：</div>
-            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #475569;">
-              <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
-                <input type="radio" name="dlSplitDimension" value="pages" checked>
-                <span>按固定页数切分</span>
-              </label>
-              <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
-                <input type="radio" name="dlSplitDimension" value="period">
-                <span>按学习周期(天数)切分</span>
-              </label>
-              <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
-                <input type="radio" name="dlSplitDimension" value="custom">
-                <span>自定义页码范围</span>
-              </label>
+              <!-- 切分维度单选 -->
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 10px; margin-bottom: 9px;">
+                <div style="font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 5px;">切分方式：</div>
+                <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #475569;">
+                  <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                    <input type="radio" name="dlSplitDimension" value="pages" checked>
+                    <span>按固定页数切分</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                    <input type="radio" name="dlSplitDimension" value="period">
+                    <span>按学习周期(天数)切分</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                    <input type="radio" name="dlSplitDimension" value="custom">
+                    <span>自定义页码范围</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 维度 A: 按页数切分控制区 -->
+              <div id="dlSplitByPagesBox" style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
+                  <span>分卷容量:</span>
+                  <select id="dlVolumeSizeSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                    <option value="10">每卷 10 页 (轻巧便携掌中宝·普通订书针)</option>
+                    <option value="20" selected>每卷 20 页 (标准手账册·翻阅舒适)</option>
+                    <option value="30">每卷 30 页 (标准练习册·装订适中)</option>
+                    <option value="50">每卷 50 页 (厚本进阶册·抽杆夹/打孔)</option>
+                    <option value="custom">自定义页数...</option>
+                  </select>
+                </div>
+                <div id="dlCustomPagesWrapper" style="display: none; align-items: center; gap: 4px; font-size: 11.5px;">
+                  <span>每卷:</span>
+                  <input type="number" id="dlCustomPagesInput" value="15" min="1" max="500" style="width: 50px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                  <span>页</span>
+                </div>
+              </div>
+
+              <!-- 维度 B: 按学习周期切分控制区 -->
+              <div id="dlSplitByPeriodBox" style="display: none; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
+                  <span>周期规格:</span>
+                  <select id="dlPeriodSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                    <option value="7" selected>7 天周计划 (每周一本·打卡高效)</option>
+                    <option value="10">10 天阶段册 (十日冲刺·复习强化)</option>
+                    <option value="14">14 天双周册 (半月进阶·科学周期)</option>
+                    <option value="21">21 天习惯本 (三周养成·深度吸收)</option>
+                    <option value="30">30 天月度本 (每月一本·系统掌握)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 维度 C: 自定义页码范围控制区 -->
+              <div id="dlSplitByCustomBox" style="display: none; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
+                  <span>起始页:</span>
+                  <input type="number" id="dlCustomStartPage" value="1" min="1" style="width: 55px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
+                  <span>结束页:</span>
+                  <input type="number" id="dlCustomEndPage" value="20" min="1" style="width: 55px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                </div>
+              </div>
+
+              <!-- 分卷选择下拉与附加配置 -->
+              <div id="dlVolumeSelectRow" style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
+                  <span style="font-weight: 600;">目标分卷:</span>
+                  <select id="dlVolumeSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1; max-width: 320px;">
+                    <!-- 动态填充分卷选项 -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- 独立封面选项与装订建议卡片 -->
+              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                  <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #166534; cursor: pointer; font-weight: 500;">
+                    <input type="checkbox" id="dlVolumeCoverOpt" checked>
+                    <span>为该分册生成专属独立封面 (标明分卷号与页码周期)</span>
+                  </label>
+                </div>
+                <div id="dlVolumeInfoBadge" style="margin-top: 4px; font-size: 11px; color: #15803d; line-height: 1.4;">
+                  <!-- 动态显示所选卷的词数、页数及装订建议 -->
+                </div>
+              </div>
+
+              <!-- 操作按钮区 -->
+              <div class="download-plan-action" style="flex-wrap: wrap; gap: 8px;">
+                <button type="button" class="btn-action-emerald" id="btnDownloadSelectedVolumePdf">
+                  下载当前所选分卷 PDF
+                </button>
+                <button type="button" class="btn-action-primary" id="btnDownloadAllVolumesZip" style="background: #2563eb; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
+                  打包下载全部分卷 PDF (ZIP)
+                </button>
+                <button type="button" class="btn-action-outline" id="btnDownloadSelectedVolumeHtml" style="font-size: 11.5px; padding: 5px 12px;">
+                  导出分卷 HTML
+                </button>
+                <button type="button" class="btn-action-outline" id="btnDownloadAllVolumesHtmlZip" style="font-size: 11.5px; padding: 5px 12px;">
+                  打包全部分卷 HTML (ZIP)
+                </button>
+                <span style="font-size: 11px; color: #64748b; margin-left: 4px;">分卷可分别保存或打包下载</span>
+              </div>
+            </div>
+
+            <div class="workbench-panel">
+              <label for="exportEdition">导出版本（适用于以上全部下载方式）</label>
+              <select id="exportEdition"><option value="current">按当前模板导出</option><option value="exercise">练习版（隐藏拼写）</option><option value="answer">答案版（显示单词及释义）</option></select>
+              <button id="downloadPracticePair" type="button">下载练习版＋答案版 PDF（ZIP）</button>
             </div>
           </div>
-
-          <!-- 维度 A: 按页数切分控制区 -->
-          <div id="dlSplitByPagesBox" style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span>分卷容量:</span>
-              <select id="dlVolumeSizeSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
-                <option value="10">每卷 10 页 (轻巧便携掌中宝·普通订书针)</option>
-                <option value="20" selected>每卷 20 页 (标准手账册·翻阅舒适)</option>
-                <option value="30">每卷 30 页 (标准练习册·装订适中)</option>
-                <option value="50">每卷 50 页 (厚本进阶册·抽杆夹/打孔)</option>
-                <option value="custom">自定义页数...</option>
-              </select>
-            </div>
-            <div id="dlCustomPagesWrapper" style="display: none; align-items: center; gap: 4px; font-size: 11.5px;">
-              <span>每卷:</span>
-              <input type="number" id="dlCustomPagesInput" value="15" min="1" max="500" style="width: 50px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
-              <span>页</span>
-            </div>
-          </div>
-
-          <!-- 维度 B: 按学习周期切分控制区 -->
-          <div id="dlSplitByPeriodBox" style="display: none; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span>周期规格:</span>
-              <select id="dlPeriodSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
-                <option value="7" selected>7 天周计划 (每周一本·打卡高效)</option>
-                <option value="10">10 天阶段册 (十日冲刺·复习强化)</option>
-                <option value="14">14 天双周册 (半月进阶·科学周期)</option>
-                <option value="21">21 天习惯本 (三周养成·深度吸收)</option>
-                <option value="30">30 天月度本 (每月一本·系统掌握)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 维度 C: 自定义页码范围控制区 -->
-          <div id="dlSplitByCustomBox" style="display: none; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span>起始页:</span>
-              <input type="number" id="dlCustomStartPage" value="1" min="1" style="width: 55px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span>结束页:</span>
-              <input type="number" id="dlCustomEndPage" value="20" min="1" style="width: 55px; padding: 2px 4px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1;">
-            </div>
-          </div>
-
-          <!-- 分卷选择下拉与附加配置 -->
-          <div id="dlVolumeSelectRow" style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px;">
-              <span style="font-weight: 600;">目标分卷:</span>
-              <select id="dlVolumeSelect" style="padding: 3px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #cbd5e1; max-width: 320px;">
-                <!-- 动态填充分卷选项 -->
-              </select>
-            </div>
-          </div>
-
-          <!-- 独立封面选项与装订建议卡片 -->
-          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #166534; cursor: pointer; font-weight: 500;">
-                <input type="checkbox" id="dlVolumeCoverOpt" checked>
-                <span>为该分册生成专属独立封面 (标明分卷号与页码周期)</span>
-              </label>
-            </div>
-            <div id="dlVolumeInfoBadge" style="margin-top: 4px; font-size: 11px; color: #15803d; line-height: 1.4;">
-              <!-- 动态显示所选卷的词数、页数及装订建议 -->
-            </div>
-          </div>
-
-          <!-- 操作按钮区 -->
-          <div class="download-plan-action" style="flex-wrap: wrap; gap: 8px;">
-            <button type="button" class="btn-action-emerald" id="btnDownloadSelectedVolumePdf">
-              下载当前所选分卷 PDF
-            </button>
-            <button type="button" class="btn-action-primary" id="btnDownloadAllVolumesZip" style="background: #2563eb; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
-              打包下载全部分卷 PDF (ZIP)
-            </button>
-            <button type="button" class="btn-action-outline" id="btnDownloadSelectedVolumeHtml" style="font-size: 11.5px; padding: 5px 12px;">
-              导出分卷 HTML
-            </button>
-            <button type="button" class="btn-action-outline" id="btnDownloadAllVolumesHtmlZip" style="font-size: 11.5px; padding: 5px 12px;">
-              打包全部分卷 HTML (ZIP)
-            </button>
-            <span style="font-size: 11px; color: #64748b; margin-left: 4px;">（单册防卡纸·全卷一键打包防弹窗）</span>
-          </div>
-        </div>
-
-        <!-- 方案 3: 秒级导出离线 HTML -->
-        <div class="download-plan-card">
-          <div class="download-plan-header">
-            <span class="download-plan-title">
-              方案三：秒级导出离线排版 HTML 文件 (.html)
-              <span style="background: #f1f5f9; color: #475569; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: normal;">0.05秒极速·永久存档</span>
-            </span>
-          </div>
-          <div class="download-plan-desc">
-            无须等待后台渲染，0.05秒瞬间保存单文件 HTML。内嵌全部 CSS 样式与页面数据，双击即可在任何电脑、任何浏览器直接打开并打印。
-          </div>
-          <div class="download-plan-action">
-            <button type="button" class="btn-action-outline" id="btnDownloadOfflineHtml">
-              立即下载单文件离线 HTML
-            </button>
-          </div>
-        </div>
-
-        <div class="workbench-panel">
-          <label for="exportEdition">导出版本（适用于以上全部下载方式）</label>
-          <select id="exportEdition"><option value="current">按当前模板导出</option><option value="exercise">练习版（隐藏拼写）</option><option value="answer">答案版（显示单词及释义）</option></select>
-          <button id="downloadPracticePair" type="button">下载练习版＋答案版 PDF（ZIP）</button>
+        </details>
+        <details class="export-advanced">
+          <summary>查看排版检查结果</summary>
           <div id="exportPreflight" role="status"></div>
-        </div>
+        </details>
         <!-- 渲染中加载状态条 -->
         <div class="download-progress-box" id="downloadProgressBox" style="display: none;">
           <div class="spinner"></div>
@@ -4668,7 +4807,7 @@
       if (!previewArea) return;
       const firstWordPage = previewArea.querySelector('.a4-page:not(.cover-page)');
       if (firstWordPage) {
-        const targetTop = Math.max(0, firstWordPage.offsetTop - previewArea.offsetTop - 12);
+        const targetTop = Math.max(0, previewArea.scrollTop + firstWordPage.getBoundingClientRect().top - previewArea.getBoundingClientRect().top - 12);
         previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
       }
     }
@@ -4679,13 +4818,18 @@
       }
     }
 
+    function getDensityModeText() {
+      if (document.getElementById('definitionDetail')?.value === 'full') return '完整释义 · 自动分页';
+      if (document.getElementById('smartDensity')?.checked) return '智能分页';
+      return '固定数量';
+    }
+
     function updateWppLiveFeedback(val) {
       const fb = document.getElementById('wppLiveFeedback');
       if (fb) {
         const span = fb.querySelector('span');
         if (span) {
-          const priority = document.getElementById('layoutPriority')?.value || 'fixed';
-          const modeText = priority === 'fixed' ? '固定数量' : '内容完整优先';
+          const modeText = getDensityModeText();
           span.innerHTML = `当前已生效：<strong>${val}</strong> 词/页 · ${modeText}`;
         }
       }
@@ -4715,30 +4859,8 @@
 
     const applyWppValue = (value) => {
       clearScenarioPresetActive();
-      const requested = Math.max(4, Math.min(16, parseInt(value) || 10));
-      const smartDensity = document.getElementById('smartDensity');
-      const definitionDetail = document.getElementById('definitionDetail');
-      const layoutPriority = document.getElementById('layoutPriority');
-      let settingsChanged = false;
-
-      // 手动指定数量代表“固定每页词数”。关闭动态密度，避免实际分页再次降到 4 词。
-      if (layoutPriority && layoutPriority.value !== 'fixed') {
-        layoutPriority.value = 'fixed';
-        settingsChanged = true;
-      }
-      if (smartDensity?.checked) {
-        smartDensity.checked = false;
-        settingsChanged = true;
-      }
-      // 完整释义会按内容高度自动分页。高于 6 词时改用精简释义，保证用户指定的数量真实生效。
-      if (requested > 6 && definitionDetail?.value === 'full') {
-        definitionDetail.value = 'brief';
-        settingsChanged = true;
-      }
-
-      setWordsPerPage(requested, true, true);
-      // 统一保存被联动调整的设置；Workbench 会读取所有控件的当前值。
-      if (settingsChanged) (definitionDetail || smartDensity)?.dispatchEvent(new Event('change'));
+      document.getElementById('layoutPreset').value = 'custom';
+      setWordsPerPage(value, true, true);
     };
 
     if (wordsPerPageRange) {
@@ -4768,19 +4890,70 @@
     const btnPreviewWordsDirect = document.getElementById('btnPreviewWordsDirect');
     if (btnPreviewWordsDirect) btnPreviewWordsDirect.onclick = scrollToFirstWordPage;
 
-    // Zoom controls
+    // Preview frames occupy the scaled size; paper dimensions remain unchanged for printing.
     const zoomLevel = document.getElementById('zoomLevel');
+    let fitPreview = matchMedia('(max-width:900px)').matches;
     document.getElementById('zoomIn').onclick = () => setZoom(zoom + 0.1);
     document.getElementById('zoomOut').onclick = () => setZoom(zoom - 0.1);
-    document.getElementById('zoomReset').onclick = () => setZoom(1.0);
+    document.getElementById('zoomReset').onclick = () => setZoom(1);
+    document.getElementById('zoomFit').onclick = () => { fitPreview = true; updatePreviewZoom(); };
 
-    function setZoom(val) {
-      zoom = Math.max(0.4, Math.min(1.5, Math.round(val * 100) / 100));
+    function setZoom(val, preserveFit = false) {
+      if (!preserveFit) fitPreview = false;
+      zoom = Math.max(0.2, Math.min(1.5, Math.round(val * 1000) / 1000));
       zoomLevel.textContent = Math.round(zoom * 100) + '%';
-      previewArea.querySelectorAll(':scope > .a4-page').forEach(page => {
+      const pages = previewArea.querySelectorAll(':scope > .a4-page, :scope > .preview-page-frame > .a4-page');
+      pages.forEach(page => {
+        let frame = page.parentElement;
+        if (!frame.classList.contains('preview-page-frame')) {
+          frame = document.createElement('div');
+          frame.className = 'preview-page-frame';
+          page.replaceWith(frame);
+          frame.appendChild(page);
+        }
+        frame.style.width = `${page.offsetWidth * zoom}px`;
+        frame.style.height = `${page.offsetHeight * zoom}px`;
         page.style.transform = `scale(${zoom})`;
-        page.style.marginBottom = `${(297 * (zoom - 1) * 3.78) + 20}px`;
       });
+    }
+    function updatePreviewZoom() {
+      const page = previewArea.querySelector('.a4-page');
+      if (fitPreview && page && previewArea.clientWidth) {
+        const css = getComputedStyle(previewArea);
+        const available = previewArea.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+        setZoom(Math.min(1.5, available / page.offsetWidth), true);
+      } else setZoom(zoom, true);
+    }
+    function setMobileView(view) {
+      document.body.dataset.mobileView = view === 'preview' ? 'preview' : 'settings';
+      const preview = view === 'preview';
+      document.getElementById('mobileSettings').setAttribute('aria-pressed', String(!preview));
+      document.getElementById('mobilePreview').setAttribute('aria-pressed', String(preview));
+      if (preview) {
+        fitPreview = true;
+        requestAnimationFrame(() => { updatePreviewZoom(); scrollToFirstWordPage(); });
+      }
+    }
+    document.getElementById('mobileSettings').onclick = () => setMobileView('settings');
+    document.getElementById('mobilePreview').onclick = () => setMobileView('preview');
+    document.getElementById('mobileDownload').onclick = () => openDirectDownloadModal();
+    window.addEventListener('resize', debounce(() => {
+      if (matchMedia('(max-width:900px)').matches) fitPreview = true;
+      updatePreviewZoom();
+    }, 100));
+
+    function showBookLoadNotice(skipped = 0) {
+      const notice = document.getElementById('bookLoadNotice');
+      notice.textContent = skipped ? `已跳过 ${skipped} 条空白或无效词条，其余词条已正常加载。` : '';
+      notice.hidden = !skipped;
+    }
+
+    function readBookWords(data) {
+      return VocabWorkbench.validateWords(data, showBookLoadNotice);
+    }
+
+    function getDailyWordCount() {
+      return Math.max(1, Math.min(1000, parseInt(document.getElementById('dayWordCount').value) || 30));
     }
 
     // Local file picker
@@ -4796,7 +4969,7 @@
       reader.onload = (evt) => {
         if (requestId !== bookRequestId) return;
         try {
-          currentBookWords = VocabWorkbench.validateWords(JSON.parse(evt.target.result));
+          currentBookWords = readBookWords(JSON.parse(evt.target.result));
           VocabWorkbench.bookChanged();
           shuffledOrderCache = null;
           const baseWords = getProcessedBookWords();
@@ -4825,6 +4998,65 @@
       };
       reader.readAsText(file, 'utf-8');
     };
+
+    function findCatalogBook(path) {
+      for (const [category, books] of Object.entries(catalog)) {
+        const book = books.find(item => item.path === path);
+        if (book) return {...book, category};
+      }
+      return null;
+    }
+    function getRecentBooks() {
+      try {
+        const recent = JSON.parse(localStorage.getItem('vocab_recent_books_v1') || '[]');
+        return Array.isArray(recent) ? recent.filter(item => item && typeof item.path === 'string' && findCatalogBook(item.path)).slice(0, 8) : [];
+      } catch { return []; }
+    }
+    function renderRecentBooks() {
+      const recent = getRecentBooks();
+      const root = document.getElementById('recentBooks');
+      root.replaceChildren();
+      for (const item of recent.slice(0, 4)) {
+        const book = findCatalogBook(item.path);
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = book.name; button.title = book.name;
+        button.onclick = () => selectSearchedBook(book.category, book.path);
+        root.appendChild(button);
+      }
+      document.getElementById('recentBookArea').hidden = !recent.length;
+    }
+    function rememberCurrentBook() {
+      const book = findCatalogBook(currentBookSource);
+      if (book) {
+        const recent = [{path:book.path}, ...getRecentBooks().filter(item => item.path !== book.path)].slice(0, 8);
+        try { localStorage.setItem('vocab_recent_books_v1', JSON.stringify(recent)); } catch {}
+      }
+      saveCurrentSession();
+      renderRecentBooks();
+    }
+    function saveCurrentSession() {
+      // Local files are included in an explicit backup rather than duplicated in browser storage.
+      if (!findCatalogBook(currentBookSource)) return;
+      const session = {
+        bookPath:currentBookSource, shuffleSeed,
+        scope: {
+          mode:document.querySelector('input[name="scopeMode"]:checked')?.value || 'batch',
+          batchStart:batchStartPage.value, batchCount:batchPageCount.value,
+          day:daySelect.value, start:rangeStart.value, end:rangeEnd.value
+        }
+      };
+      try { localStorage.setItem('vocab_last_book_v1', JSON.stringify(session)); } catch {}
+    }
+    function restoreSessionScope(scope) {
+      if (!scope || typeof scope !== 'object') return;
+      const radio = Array.from(document.querySelectorAll('input[name="scopeMode"]')).find(input => input.value === scope.mode);
+      if (!radio) return;
+      for (const [id, value] of [['batchStartPage',scope.batchStart],['batchPageCount',scope.batchCount],['rangeStart',scope.start],['rangeEnd',scope.end]]) {
+        if (Number.isFinite(Number(value)) && Number(value) >= 1) document.getElementById(id).value = Math.min(10000000, Math.trunc(Number(value)));
+      }
+      if (Array.from(daySelect.options).some(option => option.value === String(scope.day))) daySelect.value = scope.day;
+      radio.checked = true; radio.dispatchEvent(new Event('change'));
+    }
 
     // Load Catalog
     async function initCatalog() {
@@ -4855,7 +5087,16 @@
         categorySelect.onchange = onCategoryChange;
         bookSelect.onchange = onBookChange;
 
-        onCategoryChange();
+        let previous = null;
+        try { previous = JSON.parse(localStorage.getItem('vocab_last_book_v1') || 'null'); } catch {}
+        const lastBook = findCatalogBook(previous?.bookPath);
+        if (lastBook) {
+          if (Number.isSafeInteger(previous.shuffleSeed)) shuffleSeed = previous.shuffleSeed;
+          categorySelect.value = lastBook.category;
+          onCategoryChange(false); bookSelect.value = lastBook.path;
+          if (await onBookChange()) restoreSessionScope(previous.scope);
+        } else onCategoryChange();
+        renderRecentBooks();
       } else {
         pageCountStatus.textContent = '请打开服务或点击上方打开本地 JSON 文件';
       }
@@ -4887,9 +5128,9 @@
       try {
         const res = await fetch(`/api/book?path=${encodeURIComponent(path)}`);
         if (!res.ok) throw new Error('词书读取失败');
-        const loaded = VocabWorkbench.validateWords(await res.json());
+        const data = await res.json();
         if (requestId !== bookRequestId) return false;
-        currentBookWords = loaded;
+        currentBookWords = readBookWords(data);
         currentBookSource = path;
         VocabWorkbench.bookChanged();
         const bookName = bookSelect.options[bookSelect.selectedIndex]?.text.split(' (')[0] || '';
@@ -4907,6 +5148,7 @@
         updateAllScopeSummary();
         renderProgressCard();
         renderPages();
+        rememberCurrentBook();
         return true;
       } catch (err) {
         if (requestId !== bookRequestId) return false;
@@ -4947,7 +5189,7 @@
       return words.map((word, index) => ({
         ...word,
         _index: index + 1,
-        _dayTag: `Day ${Math.floor(index / wordsPerPage) + 1}`
+        _dayTag: `Day ${Math.floor(index / getDailyWordCount()) + 1}`
       }));
     }
 
@@ -4975,7 +5217,8 @@
     }
 
     function updateDaySelect() {
-      const perDay = wordsPerPage;
+      const perDay = getDailyWordCount();
+      document.getElementById('dayRangeBadge').textContent = `每日 ${perDay} 词`;
       const baseWords = getProcessedBookWords();
       const totalWords = baseWords.length;
       if (totalWords === 0) {
@@ -5027,7 +5270,25 @@
       return currentBookSource || bookSelect.value || previewBookTitle.textContent || 'current_book';
     }
 
+    function renderResumeAction() {
+      const button = document.getElementById('resumeLastBook');
+      const candidates = Object.values(getStoredRecords()).filter(record => record.lastPrintedEndWord > 0 && record.lastPrintedEndWord < record.totalWords)
+        .sort((a, b) => (b.lastPrintedAt || '').localeCompare(a.lastPrintedAt || ''));
+      const candidate = candidates.find(record => record.bookPath === currentBookSource || findCatalogBook(record.bookPath));
+      button.hidden = !candidate;
+      if (!candidate) return;
+      button.textContent = `继续《${candidate.bookName}》 · 从第 ${candidate.lastPrintedEndWord + 1} 词开始`;
+      button.onclick = async () => {
+        if (candidate.bookPath !== currentBookSource) {
+          const book = findCatalogBook(candidate.bookPath);
+          if (!book || !await selectSearchedBook(book.category, book.path)) return;
+        }
+        continueNextBatch();
+      };
+    }
+
     function renderProgressCard() {
+      renderResumeAction();
       const baseWords = getProcessedBookWords();
       if (!baseWords || baseWords.length === 0) {
         progressCard.style.display = 'none';
@@ -5051,11 +5312,11 @@
         btnContinueBatch.textContent = `接续打印下 5 页 (从第 1 页开始)`;
         btnContinueBatch.dataset.nextPage = 1;
       } else {
-        const endWord = Math.min(totalWords, rec.lastPrintedEndWord || rec.lastPrintedEndPage * wordsPerPage);
+        const endWord = Math.min(totalWords, rec.lastPrintedEndWord || rec.lastPrintedEndPage * (rec.wordsPerPage || wordsPerPage));
         const endPage = getPageForWordIndex(groups, endWord);
-        const percent = Math.min(100, Math.round((endPage / totalPages) * 100));
+        const percent = Math.min(100, Math.round((endWord / totalWords) * 100));
 
-        if (endPage >= totalPages) {
+        if (endWord >= totalWords) {
           pcBadge.textContent = '已全部完成';
           pcBadge.className = 'pc-badge active';
           pcProgressBar.style.width = '100%';
@@ -5070,7 +5331,7 @@
           pcStatsText.textContent = `已打至: 第 ${endPage}/${totalPages} 页 (${endWord} 词)`;
           pcDateText.textContent = rec.lastPrintedAt ? `上次: ${rec.lastPrintedAt.slice(5)}` : '';
 
-          const nextStart = endPage + 1;
+          const nextStart = getPageForWordIndex(groups, endWord + 1);
           const nextCount = rec.lastPrintedPageCount || 5;
           const nextEnd = Math.min(totalPages, nextStart + nextCount - 1);
           btnContinueBatch.textContent = `接续打印下 ${nextEnd - nextStart + 1} 页 (第 ${nextStart}~${nextEnd} 页)`;
@@ -5083,7 +5344,8 @@
       const baseWords = getProcessedBookWords();
       if (!baseWords || baseWords.length === 0) return;
       const totalWords = baseWords.length;
-      const totalPages = getContentGroups(baseWords).length;
+      const groups = getContentGroups(baseWords);
+      const totalPages = groups.length;
 
       const key = getCurrentBookKey();
       const records = getStoredRecords();
@@ -5093,10 +5355,12 @@
       let count = 5;
 
       if (rec && rec.lastPrintedEndPage) {
-        if (rec.lastPrintedEndPage >= totalPages) {
+        const endWord = Math.min(totalWords, rec.lastPrintedEndWord || rec.lastPrintedEndPage * (rec.wordsPerPage || wordsPerPage));
+        if (endWord >= totalWords) {
           nextStart = 1;
         } else {
-          nextStart = rec.lastPrintedEndPage + 1;
+          // Include a partly printed page so no words are skipped after density changes.
+          nextStart = getPageForWordIndex(groups, endWord + 1);
           count = rec.lastPrintedPageCount || 5;
         }
       }
@@ -5177,7 +5441,7 @@
       renderPages();
     }
 
-    function saveCurrentPrintProgress() {
+    function capturePrintProgress() {
       const baseWords = getProcessedBookWords();
       if (!baseWords || baseWords.length === 0) return;
       const key = getCurrentBookKey();
@@ -5198,8 +5462,9 @@
         pageCount = endPage - startPage + 1;
       } else if (scopeMode === 'day') {
         const day = parseInt(daySelect.value) || 1;
-        endWord = Math.min(totalWords, day * wordsPerPage);
-        const startWord = (day - 1) * wordsPerPage + 1;
+        const perDay = getDailyWordCount();
+        endWord = Math.min(totalWords, day * perDay);
+        const startWord = (day - 1) * perDay + 1;
         const startPage = getPageForWordIndex(groups, startWord);
         endPage = getPageForWordIndex(groups, endWord);
         pageCount = Math.max(1, endPage - startPage + 1);
@@ -5222,8 +5487,7 @@
       const bookName = previewBookTitle.textContent || bookSelect.options[bookSelect.selectedIndex]?.text.split(' (')[0] || '当前词书';
       const catName = categorySelect.options[categorySelect.selectedIndex]?.text || '';
 
-      const records = getStoredRecords();
-      records[key] = {
+      return {
         bookPath: key,
         bookName: bookName,
         category: catName,
@@ -5235,7 +5499,12 @@
         totalWords: totalWords,
         totalPages: totalPages
       };
+    }
 
+    function saveCurrentPrintProgress(record = capturePrintProgress()) {
+      if (!record) return;
+      const records = getStoredRecords();
+      records[record.bookPath] = record;
       saveStoredRecords(records);
       renderProgressCard();
     }
@@ -5246,7 +5515,7 @@
       historyListContainer.innerHTML = '';
 
       if (keys.length === 0) {
-        historyListContainer.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:30px 0;">暂无打印记录。打印词书后将自动在此归档保存。</p>';
+        historyListContainer.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:30px 0;">暂无打印记录。确认已打印后，将在此保存进度。</p>';
       } else {
         keys.sort((a, b) => (records[b].lastPrintedAt || '').localeCompare(records[a].lastPrintedAt || ''));
         keys.forEach(k => {
@@ -5324,7 +5593,7 @@
         const endPage = Math.min(totalPages, startPage + count - 1);
         return groups.slice(startPage - 1, endPage).flat();
       } else if (scopeMode === 'day') {
-        const perDay = wordsPerPage;
+        const perDay = getDailyWordCount();
         const day = parseInt(daySelect.value) || 1;
         const startIdx = (day - 1) * perDay;
         const endIdx = Math.min(startIdx + perDay, annotated.length);
@@ -5364,16 +5633,6 @@
       if (size === 'large') return '清晰偏大';
       if (size === 'xlarge') return '字帖特大';
       return '标准字号';
-    }
-
-    function formatWordForCloze(rawWord, config) {
-      if (!rawWord) return '';
-      if (config.template === 'cloze' && config.clozeType === 'first_letter') {
-        return String(rawWord).replace(/\b([a-zA-Z])([a-zA-Z]+)\b/g, (match, p1, p2) => {
-          return p1 + '_'.repeat(p2.length);
-        });
-      }
-      return rawWord;
     }
 
     function getRenderConfig() {
@@ -5441,7 +5700,7 @@
         reviewDates,
         weakCopyBoost: Number(extra.weakCopyBoost) || 0,
         bookletMode: Boolean(extra.bookletMode),
-        ...(edition === 'exercise' ? {template:'cloze',clozeType:'word'} : edition === 'answer' ? {template:'standard'} : {})
+        ...(edition === 'exercise' ? {template:'cloze',clozeType:'word',exerciseMode:'zh_to_en'} : edition === 'answer' ? {template:'standard',exerciseMode:'study'} : {})
       };
     }
 
@@ -5528,7 +5787,9 @@
 
       let wordsHtml = '<div class="word-list">';
       pageWords.forEach(w => {
-        const practiceWord = VocabAdvanced.buildPracticeWord(w, config.exerciseMode || 'study');
+        const exerciseMode = VocabAdvanced.resolveExerciseMode(config);
+        const hideSpelling = ['zh_to_en','first_letter','missing_letters','blank'].includes(exerciseMode);
+        const practiceWord = VocabAdvanced.buildPracticeWord(w, exerciseMode);
         let phoneticDisplay = '';
         if (practiceWord.showPhonetic && config.phoneticType === 'both') {
           const us = w['美音'] ? `美: ${w['美音']}` : '';
@@ -5551,14 +5812,14 @@
         } else if (enSelected.length > 1) {
           enDefClean = enSelected.map((item, idx) => `(${idx + 1}) ${item}`).join('  ');
         }
-        if (config.exampleMode && config.exampleMode !== 'off') {
+        if (!['en_to_zh','hide_en','blank'].includes(exerciseMode) && config.exampleMode && config.exampleMode !== 'off') {
           const originalExample = String(w['例句'] || w['英文例句'] || w.example || '').trim();
           if (originalExample) {
-            const example = config.exampleMode === 'cloze' ? VocabAdvanced.blankExample(originalExample, w['单词']) : originalExample;
+            const example = config.exampleMode === 'cloze' || hideSpelling ? VocabAdvanced.blankExample(originalExample, w['单词']) : originalExample;
             enDefClean = [enDefClean, `例: ${example}`].filter(Boolean).join('  ·  ');
           }
         }
-        if (config.showMorphology) {
+        if (config.showMorphology && !hideSpelling && !['hide_zh','en_to_zh'].includes(exerciseMode)) {
           const morphology = VocabAdvanced.morphology(w);
           const morphologyText = [morphology.root && `词根 ${morphology.root}`, morphology.affix && `词缀 ${morphology.affix}`, morphology.family && `同族 ${morphology.family}`].filter(Boolean).join(' · ');
           if (morphologyText) formattedZh += `<span class="morphology-note">${escapeHtml(morphologyText)}</span>`;
@@ -5574,7 +5835,7 @@
             </div>
           `;
         }
-        if (config.showPronunciationQr) {
+        if (config.showPronunciationQr && !hideSpelling) {
           const audioUrl = VocabAdvanced.pronunciationUrl(w['单词'], config.qrProvider);
           const qrUrl = VocabAdvanced.qrImageUrl(audioUrl, 72);
           if (qrUrl) ebTrackHtml += `<a href="${escapeHtml(audioUrl)}" title="扫码查看 ${escapeHtml(w['单词'])} 的词典与发音"><img class="vocab-qr" src="${escapeHtml(qrUrl)}" alt="${escapeHtml(w['单词'])} 发音二维码"></a>`;
@@ -5589,12 +5850,20 @@
           tagText = w._dayTag || ('Day ' + (Math.floor((w._index - 1) / config.wordsPerPage) + 1));
         }
 
-        const displayWord = formatWordForCloze(practiceWord.word, config);
+        const displayWord = practiceWord.word;
 
         const isSpacious = config.wordsPerPage <= 6;
         let slotClass = config.isFourLine ? (isSpacious ? 'spacious-slot four-lines' : 'c-slot four-lines') : (isSpacious ? 'spacious-slot' : 'c-slot');
         let wordSlots = '';
         const reviewMeta = VocabWorkbench.reviewInfo(w);
+        const isStarred = Boolean(reviewMeta);
+        const rawVocab = String(w['单词'] || '');
+        const cardActionHtml = `
+          <div class="card-screen-actions no-print">
+            <button type="button" class="btn-card-action btn-star ${isStarred ? 'starred' : ''}" data-action="toggle-star" data-k="${escapeHtml(rawVocab)}" title="${isStarred ? '移出错词本' : '加入错词本'}">${isStarred ? '★' : '☆'}</button>
+            <button type="button" class="btn-card-action btn-exclude" data-action="exclude-word" data-k="${escapeHtml(rawVocab)}" title="排除此熟词">✕</button>
+          </div>
+        `;
         const copyCount = 5 + (config.weakWordBoost && reviewMeta ? Math.min(config.weakCopyBoost, Number(reviewMeta.mistakes) || 0) : 0);
         for (let s = 1; s <= copyCount; s++) {
           wordSlots += `<div class="${slotClass}"><span class="slot-hint">${s}</span></div>`;
@@ -5614,6 +5883,7 @@
           if (isSpacious) {
             wordsHtml += `
               <div class="spacious-word-card">
+                ${cardActionHtml}
                 <div class="word-header-row">
                   <div class="word-main-info" style="flex:1; min-width:0; overflow:hidden;">
                     <span class="word-text">${escapeHtml(displayWord)}</span>
@@ -5669,6 +5939,7 @@
           } else {
             wordsHtml += `
               <div class="word-card-academic">
+                ${cardActionHtml}
                 <div class="academic-top-header">
                   <div class="academic-title-line">
                     <div class="academic-word-box">
@@ -5725,6 +5996,7 @@
         } else if (config.cardStyle === 'minimal') {
           wordsHtml += `
             <div class="word-card-minimal">
+              ${cardActionHtml}
               <div class="minimal-info-zone">
                 <div class="minimal-header-line">
                   <div style="display:flex; align-items:baseline; gap:6px; flex:1; min-width:0; overflow:hidden;">
@@ -5774,6 +6046,7 @@
         } else if (config.cardStyle === 'split') {
           wordsHtml += `
             <div class="word-card-split">
+              ${cardActionHtml}
               <div class="split-left-col">
                 <div class="split-left-content">
                   <div class="split-top-header">
@@ -5821,6 +6094,7 @@
         } else if (config.cardStyle === 'classic') {
           wordsHtml += `
             <div class="top-bottom-word-card">
+              ${cardActionHtml}
               <div class="tb-top-info">
                 <div class="tb-header-line">
                   <div class="tb-word-box">
@@ -5880,6 +6154,7 @@
         } else if (config.cardStyle === 'dictionary') {
           wordsHtml += `
             <div class="word-card-dict">
+              ${cardActionHtml}
               <div class="dict-top-header">
                 <div class="dict-word-group">
                   <span class="dict-word">${escapeHtml(displayWord)}</span>
@@ -5934,6 +6209,7 @@
         } else if (config.cardStyle === 'foldable') {
           wordsHtml += `
             <div class="word-card-foldable">
+              ${cardActionHtml}
               <div class="foldable-left-col">
                 <div class="foldable-left-header">
                   <div style="display:flex; align-items:baseline; gap:6px; overflow:hidden; white-space:nowrap; flex:1; min-width:0;">
@@ -5995,6 +6271,7 @@
         } else if (config.cardStyle === 'grid') {
           wordsHtml += `
             <div class="word-card-grid">
+              ${cardActionHtml}
               <div class="grid-top-row">
                 <div class="grid-word-cell">
                   <div style="display:flex; justify-content:space-between; align-items:baseline;">
@@ -6049,6 +6326,7 @@
           // compact
           wordsHtml += `
             <div class="word-card-compact">
+              ${cardActionHtml}
               <div class="compact-top-line">
                 <div class="compact-main-info">
                   <span class="compact-word">${escapeHtml(displayWord)}</span>
@@ -6119,7 +6397,7 @@
       const extraClasses = `${config.printInkSaver ? 'ink-saver' : ''} ${config.printDecorations === false ? 'no-decoration' : ''} lang-${config.definitionLanguage || 'both'} ${config.definitionDetail === 'full' ? 'full-definitions' : ''} duplex-${config.printDuplex || 'off'} ${(p + (config.showCover ? 1 : 0)) % 2 ? 'sheet-back' : 'sheet-front'}`;
       const overflowClass = config.smartDensity && ['auto','shrink'].includes(config.overflowStrategy) ? 'overflow-shrink' : '';
       const copyClasses = `copy-practice-${copyPractice.count} ${copyPractice.any ? '' : 'copy-none'} ${['word','phonetic','zh','en'].map(key => `copy-${key}-${copyPractice[key] ? 'on' : 'off'}`).join(' ')}`;
-      const className = `a4-page calibrated ${extraClasses} ${overflowClass} ${config.wordsPerPage >= 10 && copyPractice.any ? 'dense-page' : ''} ${copyClasses} card-style-${config.cardStyle} wpp-${config.wordsPerPage} theme-${config.paperTheme} fz-${config.fontSizeMode} margin-${config.marginMode || 'center'} exercise-${config.exerciseMode || 'study'} ${config.template === 'cloze' ? 'mode-cloze-' + config.clozeType : ''}`;
+      const className = `a4-page calibrated ${extraClasses} ${overflowClass} ${config.wordsPerPage >= 10 && copyPractice.any ? 'dense-page' : ''} ${copyClasses} card-style-${config.cardStyle} wpp-${config.wordsPerPage} theme-${config.paperTheme} fz-${config.fontSizeMode} margin-${config.marginMode || 'center'} exercise-${config.exerciseMode || 'study'} `;
       const calibration = config.calibration || VocabAdvanced.calibrationConfig();
       const style = `--calibration-scale:${calibration.scale / 100};--calibration-x:${calibration.offsetX}mm;--calibration-y:${calibration.offsetY}mm;`;
       return `<div class="${className}" data-copy-fields="${copyPractice.enabled.join(',')}" style="${style}"><div class="page-content-shell">${buildSinglePageContentHtml(pageWords, p, totalContentPages, config)}</div></div>`;
@@ -6150,8 +6428,8 @@
       return `${words.length}:${length}:${hash >>> 0}:${JSON.stringify(layout)}`;
     }
     function getPageGroups(words, config) {
-      if (config.layoutPriority === 'fixed' || config.definitionDetail !== 'full') {
-        if (config.layoutPriority !== 'fixed' && config.smartDensity && ['auto','move'].includes(config.overflowStrategy)) {
+      if (config.definitionDetail !== 'full') {
+        if (config.smartDensity && ['auto','move'].includes(config.overflowStrategy)) {
           return VocabAdvanced.smartPageGroups(words, config);
         }
         const groups = [];
@@ -6266,7 +6544,21 @@
       style.textContent = `@media print { @page { size: A4 ${booklet ? 'landscape' : 'portrait'}; margin:0; } }`;
     }
 
+    function syncChoiceDisclosures() {
+      for (const name of ['cardStyle','paperTheme']) {
+        const selected = document.querySelector(`input[name="${name}"]:checked`);
+        const disclosure = selected?.closest('details');
+        if (disclosure) disclosure.open = true;
+      }
+      const cloze = document.querySelector('input[name="templateMode"]:checked')?.value === 'cloze';
+      clozeSubGroup.style.display = cloze ? 'flex' : 'none';
+      if (cloze && document.getElementById('exerciseMode').value === 'study') {
+        document.getElementById('exerciseMode').value = VocabAdvanced.resolveExerciseMode({template:'cloze',clozeType:document.querySelector('input[name="clozeType"]:checked')?.value});
+      }
+    }
+
     function renderPages(isFullRenderForPrint = false, scrollToContent = false) {
+      syncChoiceDisclosures();
       if (!currentBookWords || currentBookWords.length === 0) {
         previewArea.innerHTML = '<p style="color:#fff; padding:40px;">暂无数据</p>';
         return;
@@ -6275,6 +6567,12 @@
       syncScopeBounds();
       const words = getSelectedWords();
       const config = getRenderConfig();
+      saveCurrentSession();
+      document.getElementById('btnScrollToCover').hidden = !config.showCover;
+      document.getElementById('layoutPreset').value = config.definitionDetail === 'full' && wordsPerPage === 4
+        ? 'reading' : config.definitionDetail === 'brief' && wordsPerPage === 12 && !config.showCover && config.paperTheme === 'mono'
+          ? 'economy' : config.definitionDetail === 'brief' && wordsPerPage === 8 && !config.smartDensity && config.fontSizeMode === 'medium'
+            ? 'comfort' : 'custom';
       if (!words.length) {
         previewArea.innerHTML = '<p style="padding:30px;color:white;">没有符合条件的单词，请调整筛选或恢复勾选。</p>';
         pageCountStatus.textContent = '当前筛选为0词';
@@ -6302,7 +6600,7 @@
         }
         previewPageIndicator.textContent = `A5 小册子 · ${totalPagesWithCover} 个逻辑页 · ${physicalSides} 个打印面`;
         pageCountStatus.textContent = `已生成 A4 横向小册子拼版（预计 ${Math.ceil(physicalSides / 2)} 张双面纸）`;
-        setZoom(zoom);
+        updatePreviewZoom();
         updateCostEstimate();
         if (document.getElementById('layoutReport').textContent.trim()) updatePreflight();
         return;
@@ -6388,12 +6686,12 @@
       if (fb) {
         const span = fb.querySelector('span');
         if (span) {
-          const modeText = config.layoutPriority === 'content' ? '内容完整优先' : '固定数量';
+          const modeText = getDensityModeText();
           span.innerHTML = `当前已生效：<strong>${config.wordsPerPage}</strong> 词/页 · ${modeText} (${coverDetail})`;
         }
       }
 
-      setZoom(zoom);
+      updatePreviewZoom();
       if (scrollToContent && config.showCover) {
         requestAnimationFrame(() => {
           scrollToFirstWordPage();
@@ -6492,7 +6790,7 @@
 
     btnMarkPrinted.onclick = () => {
       saveCurrentPrintProgress();
-      alert('已成功将当前打印范围记录为最新学习进度！下次打开可直接一键接续打印。');
+      pageCountStatus.textContent = '已确认当前范围打印完成，进度已保存。';
     };
     btnResetProgress.onclick = async () => {
       const key = getCurrentBookKey();
@@ -6589,9 +6887,16 @@
       categorySelect.value = category;
       onCategoryChange(false);
       bookSelect.value = bookPath;
-      await onBookChange();
+      return await onBookChange();
     }
 
+    document.getElementById('exerciseMode').addEventListener('change', () => {
+      clearScenarioPresetActive();
+      if (document.getElementById('exerciseMode').value !== 'study') {
+        document.querySelector('input[name="templateMode"][value="cloze"]').checked = true;
+      }
+      clozeSubGroup.style.display = 'flex';
+    });
     document.querySelectorAll('input[name="templateMode"]').forEach(el => {
       el.onchange = () => {
         clearScenarioPresetActive();
@@ -6659,12 +6964,6 @@
     if (layoutPriority) {
       layoutPriority.addEventListener('change', () => {
         clearScenarioPresetActive();
-        const definitionDetail = document.getElementById('definitionDetail');
-        const smartDensity = document.getElementById('smartDensity');
-        if (layoutPriority.value === 'fixed') {
-          if (smartDensity) smartDensity.checked = false;
-          if (definitionDetail?.value === 'full' && wordsPerPage > 6) definitionDetail.value = 'brief';
-        }
         updateWppLiveFeedback(wordsPerPage);
       });
     }
@@ -6837,6 +7136,8 @@
 
     function applyScenarioPreset(presetName) {
       document.getElementById('definitionDetail').value = 'brief';
+      document.getElementById('exerciseMode').value = 'study';
+      document.getElementById('smartDensity').checked = false;
       if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'fixed';
 
       if (presetName === 'exam') {
@@ -6863,6 +7164,7 @@
         // 自测默写: 12词/页, 自测默写本(首字母提示), 极简手账, 素墨黑, 序号标签, 左侧装订
         setRadioValue('templateMode', 'cloze');
         setRadioValue('clozeType', 'first_letter');
+        document.getElementById('exerciseMode').value = 'first_letter';
         setRadioValue('cardStyle', 'minimal');
         setRadioValue('paperTheme', 'mono');
         setRadioValue('fontSizeMode', 'medium');
@@ -6880,6 +7182,31 @@
         setRadioValue('wordTagMode', 'full');
         setRadioValue('marginMode', 'center');
         setWordsPerPage(8, false);
+      } else if (presetName === 'reading') {
+        // 深度精读: 4词/页, 学术精装, 商务蓝, 完整释义, 自动分页
+        document.getElementById('definitionDetail').value = 'full';
+        document.getElementById('smartDensity').checked = true;
+        if (document.getElementById('layoutPriority')) document.getElementById('layoutPriority').value = 'content';
+        setRadioValue('templateMode', 'standard');
+        setRadioValue('cardStyle', 'academic');
+        setRadioValue('paperTheme', 'blue');
+        setRadioValue('fontSizeMode', 'medium');
+        setRadioValue('enDefCount', 'all');
+        setRadioValue('wordTagMode', 'full');
+        setRadioValue('marginMode', 'center');
+        setWordsPerPage(4, false);
+      } else if (presetName === 'economy') {
+        // 节省纸墨: 12词/页, 高效备考, 素墨黑, 精简偏小字号, 无封面
+        setRadioValue('templateMode', 'standard');
+        setRadioValue('cardStyle', 'compact');
+        setRadioValue('paperTheme', 'mono');
+        setRadioValue('fontSizeMode', 'small');
+        setRadioValue('enDefCount', '1');
+        setRadioValue('wordTagMode', 'index');
+        setRadioValue('marginMode', 'center');
+        setWordsPerPage(12, false);
+        if (document.getElementById('optCover')) document.getElementById('optCover').checked = false;
+        if (document.getElementById('printInkSaver')) document.getElementById('printInkSaver').checked = true;
       }
 
       clozeSubGroup.style.display = (document.querySelector('input[name="templateMode"]:checked')?.value === 'cloze') ? 'flex' : 'none';
@@ -6918,6 +7245,19 @@
     rangeStart.oninput = debounce(renderPages, 180);
     rangeEnd.oninput = debounce(renderPages, 180);
 
+    let pendingPrintRecord = null;
+    document.getElementById('confirmPrinted').onclick = () => {
+      if (pendingPrintRecord) saveCurrentPrintProgress(pendingPrintRecord);
+      pendingPrintRecord = null;
+      document.getElementById('printConfirmation').hidden = true;
+      pageCountStatus.textContent = '已确认打印完成，进度已保存。';
+    };
+    document.getElementById('dismissPrinted').onclick = () => {
+      pendingPrintRecord = null;
+      document.getElementById('printConfirmation').hidden = true;
+      pageCountStatus.textContent = '打印进度保持不变。';
+    };
+
     async function triggerPrint() {
       const words = getSelectedWords();
       if (!words.length) {
@@ -6936,7 +7276,9 @@
         }
       }
 
-      saveCurrentPrintProgress();
+      pendingPrintRecord = capturePrintProgress();
+      document.getElementById('printConfirmationText').textContent = `《${pendingPrintRecord.bookName}》打印结束后，请确认是否已完成；取消打印请选择“未打印”。`;
+      document.getElementById('printConfirmation').hidden = false;
       if (totalContentPages > 12 && !showAllPreviewPages) {
         pageCountStatus.textContent = `正在为打印机准备全部 ${totalContentPages} 页排版数据...`;
         renderPages(true);
@@ -6959,7 +7301,6 @@
     });
 
     window.onafterprint = () => {
-      saveCurrentPrintProgress();
       if (!showAllPreviewPages) {
         renderPages(false);
       }
@@ -7002,7 +7343,6 @@
 
     // 方案一与方案三按钮及通用控件
     const btnDownloadFullPdf = document.getElementById('btnDownloadFullPdf');
-    const btnDownloadOfflineHtml = document.getElementById('btnDownloadOfflineHtml');
     const downloadProgressBox = document.getElementById('downloadProgressBox');
     const dlProgressStatusTitle = document.getElementById('dlProgressStatusTitle');
     const dlProgressStatusDesc = document.getElementById('dlProgressStatusDesc');
@@ -7031,21 +7371,26 @@
         modalConfigSummary.textContent = `排版规格：每页 ${config.wordsPerPage} 词 · ${getCardStyleName(config.cardStyle)} · ${getThemeName(config.paperTheme)} · ${getFontSizeName(config.fontSizeMode)} · ${getTemplateName(config.template)} · 抄写：${getCopyPracticeSummary(config)}`;
       }
 
-      if (dlScopeAllLabel) dlScopeAllLabel.textContent = `全书完整内容 (全部 ${allWords.length} 词 · ${totalAllPages} 页)`;
-      if (dlScopeCurrentLabel) dlScopeCurrentLabel.textContent = `当前选定范围 (${selectedWords.length} 词 · ${totalSelectedPages} 页)`;
+      if (dlScopeAllLabel) dlScopeAllLabel.textContent = `整本词书 (${allWords.length} 词 · ${totalAllPages + (config.showCover ? 1 : 0)} 页${config.showCover ? '，含封面' : ''})`;
+      if (dlScopeCurrentLabel) dlScopeCurrentLabel.textContent = `当前预览范围 (${selectedWords.length} 词 · ${totalSelectedPages + (config.showCover ? 1 : 0)} 页${config.showCover ? '，含封面' : ''})`;
 
       if (pdfEstimateTimeHint) {
         pdfEstimateTimeHint.textContent = `（全书共 ${totalAllPages} 页，耗时取决于页数和电脑性能，请等待生成完成）`;
       }
 
+      dlScopeCurrent.checked = true;
+      document.getElementById('advancedExport').open = false;
       updateVolumeSelectOptions();
       updatePreflight(true);
       if (directDownloadModal) directDownloadModal.style.display = 'flex';
+      document.getElementById('exportFormat').focus();
+      refreshPdfAvailability();
     }
 
     function closeDirectDownloadModal() {
       if (directDownloadModal) directDownloadModal.style.display = 'none';
-      hideDownloadProgress();
+      if (!isExportingPdf) hideDownloadProgress();
+      btnDirectDownload.focus();
     }
 
     function getSelectedSplitDimension() {
@@ -7356,6 +7701,37 @@
       return annotateBookWords();
     }
 
+    let pdfAvailable = null;
+    async function refreshPdfAvailability() {
+      const status = document.getElementById('pdfCapabilityStatus');
+      try {
+        const response = await fetch('/api/capabilities');
+        if (!response.ok) throw new Error('无法检查导出环境');
+        const capabilities = await response.json();
+        pdfAvailable = capabilities.pdf === true;
+        status.textContent = capabilities.message;
+      } catch {
+        pdfAvailable = false;
+        status.textContent = '无法连接 PDF 服务，可先下载 HTML，或使用浏览器打印。';
+      }
+      const format = document.getElementById('exportFormat');
+      format.querySelector('option[value="pdf"]').disabled = !pdfAvailable;
+      if (!pdfAvailable) format.value = 'html';
+      setExportButtonsDisabled(isExportingPdf);
+      updateExportFormat();
+    }
+
+    function updateExportFormat() {
+      const format = document.getElementById('exportFormat').value;
+      btnDownloadFullPdf.textContent = format === 'html' ? '下载离线 HTML' : '下载 PDF';
+      btnDownloadFullPdf.disabled = isExportingPdf || (format === 'pdf' && pdfAvailable !== true);
+    }
+    document.getElementById('exportFormat').onchange = () => {
+      setExportButtonsDisabled(isExportingPdf);
+      updateExportFormat();
+    };
+    document.getElementById('batchExportFormat').addEventListener('change', () => setExportButtonsDisabled(isExportingPdf));
+
     let isExportingPdf = false;
     let exportController = null;
     function beginExport() {
@@ -7376,13 +7752,13 @@
     };
 
     function setExportButtonsDisabled(disabled, activeBtn = null) {
+      document.getElementById('exportFormat').disabled = disabled;
       const btns = [
         btnDownloadFullPdf,
         btnDownloadSelectedVolumePdf,
         btnDownloadAllVolumesZip,
         btnDownloadSelectedVolumeHtml,
         btnDownloadAllVolumesHtmlZip,
-        btnDownloadOfflineHtml,
         document.getElementById('downloadPracticePair'),
         document.getElementById('downloadReviewPack'),
         document.getElementById('downloadDailyPlan'),
@@ -7392,9 +7768,15 @@
       ];
       btns.forEach(b => {
         if (!b) return;
-        b.disabled = disabled;
-        b.style.opacity = disabled ? '0.6' : '1';
-        b.style.cursor = disabled ? 'not-allowed' : 'pointer';
+        const needsPdf = b === btnDownloadFullPdf
+          ? document.getElementById('exportFormat').value === 'pdf'
+          : [btnDownloadSelectedVolumePdf, btnDownloadAllVolumesZip,
+              document.getElementById('downloadPracticePair'), document.getElementById('downloadReviewPack'),
+              document.getElementById('downloadDailyPlan')].includes(b)
+            || (b.id === 'startBatchExport' && document.getElementById('batchExportFormat').value === 'pdf');
+        b.disabled = disabled || (needsPdf && pdfAvailable === false);
+        b.style.opacity = b.disabled ? '0.6' : '1';
+        b.style.cursor = b.disabled ? 'not-allowed' : 'pointer';
       });
       if (disabled && activeBtn) {
         activeBtn._origText = activeBtn.textContent;
@@ -7569,6 +7951,21 @@
       directDownloadModal.onclick = (e) => {
         if (e.target === directDownloadModal) closeDirectDownloadModal();
       };
+      directDownloadModal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeDirectDownloadModal();
+        } else if (event.key === 'Tab') {
+          const focusable = Array.from(directDownloadModal.querySelectorAll('button, input, select, summary, [tabindex]'))
+            .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+          const first = focusable[0], last = focusable.at(-1);
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault(); last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault(); first?.focus();
+          }
+        }
+      });
     }
 
     // 方案二事件监听绑定
@@ -7592,8 +7989,12 @@
         const words = getTargetWordsForExport();
         const scopeTag = (dlScopeCurrent && dlScopeCurrent.checked) ? '选定范围' : '全书完整版';
         const totalP = getPageGroups(words, config).length + (config.showCover ? 1 : 0);
-        const fname = `${config.selectedBookName}_${scopeTag}_每页${config.wordsPerPage}词_共${totalP}页.pdf`;
-        await executePdfDownload(words, fname, `全书 ${totalP} 页正在由后台静默转码生成，不占用浏览器主线程...`, btnDownloadFullPdf, null, config);
+        const baseName = `${safeExportName(config.selectedBookName)}_${scopeTag}_每页${config.wordsPerPage}词_共${totalP}页`;
+        if (document.getElementById('exportFormat').value === 'html') {
+          executeHtmlDownload(words, baseName + '.html', null, config);
+          return;
+        }
+        await executePdfDownload(words, baseName + '.pdf', `正在生成 ${totalP} 页 PDF，请稍候…`, btnDownloadFullPdf, null, config);
       };
     }
 
@@ -7646,18 +8047,6 @@
       };
     }
 
-    // 方案三：秒级导出离线 HTML
-    if (btnDownloadOfflineHtml) {
-      btnDownloadOfflineHtml.onclick = () => {
-        const config = getRenderConfig();
-        const words = getTargetWordsForExport();
-        const scopeTag = (dlScopeCurrent && dlScopeCurrent.checked) ? '选定范围' : '全书完整版';
-        const totalP = getPageGroups(words, config).length + (config.showCover ? 1 : 0);
-        const fname = `${config.selectedBookName}_${scopeTag}_每页${config.wordsPerPage}词_共${totalP}页_离线排版.html`;
-        executeHtmlDownload(words, fname, null, config);
-      };
-    }
-
     function updatePreflight(forExport = false) {
       const config = getRenderConfig();
       const words = forExport ? getTargetWordsForExport() : getSelectedWords();
@@ -7669,10 +8058,24 @@
         return slot.top < row.top - 1 || slot.bottom > row.bottom + 1;
       });
       if (overlaps.length) result.warnings.push(`检测到 ${overlaps.length} 处练习格空间不足，请减少每页词数。`);
+      const alertEl = document.getElementById('previewOverflowAlert');
+      const msgEl = document.getElementById('previewOverflowMsg');
+      if (alertEl && msgEl) {
+        if (overlaps.length > 0) {
+          msgEl.textContent = `检测到 ${overlaps.length} 处练习格排版紧张`;
+          alertEl.style.display = 'inline-flex';
+        } else {
+          alertEl.style.display = 'none';
+        }
+      }
       const logicalPages = getPageGroups(words, config).length + (words.length && config.showCover ? 1 : 0);
       const pages = config.bookletMode ? VocabAdvanced.bookletOrder(logicalPages).length : logicalPages;
       const duplex = config.bookletMode || config.printDuplex !== 'off';
       const sheets = duplex ? Math.ceil(pages / 2) : pages;
+      if (forExport) {
+        modalPagesCountBadge.textContent = `${words.length} 词 · ${pages} 个打印面${config.showCover ? '（含封面）' : ''}`;
+        pdfEstimateTimeHint.textContent = `预计用纸 ${sheets} 张`;
+      }
       if (config.bookletMode && config.printDuplex === 'off') result.warnings.push('小册子需要在打印机设置中启用双面短边翻页。');
       if (config.smartDensity) result.warnings.push('智能密度已启用：每页词数会按内容长度动态变化。');
       const estimate = VocabAdvanced.estimateCost({pages,duplex,paperPrice:document.getElementById('paperPrice').value,inkPrice:document.getElementById('inkPrice').value,inkSaver:config.printInkSaver,copies:document.getElementById('printCopies').value});
@@ -7683,6 +8086,19 @@
     document.getElementById('checkLayout').onclick = () => updatePreflight();
     document.getElementById('exportEdition').onchange = () => {
       renderPages(); updatePreflight(true); updateVolumeSelectOptions();
+    };
+    document.getElementById('layoutPreset').onchange = event => {
+      const value = event.target.value;
+      if (value === 'reading') document.getElementById('applyReadingLayout').click();
+      else if (value === 'economy') document.getElementById('applyEconomyLayout').click();
+      else if (value === 'comfort') {
+        document.getElementById('definitionDetail').value = 'brief';
+        document.getElementById('smartDensity').checked = false;
+        setRadioValue('fontSizeMode', 'medium');
+        setWordsPerPage(8, false);
+        document.getElementById('definitionDetail').dispatchEvent(new Event('change'));
+      }
+      event.target.value = value;
     };
     document.getElementById('applyReadingLayout').onclick = () => {
       clearScenarioPresetActive();
@@ -7700,7 +8116,9 @@
       document.getElementById('printInkSaver').checked = true;
       document.getElementById('printDecorations').checked = false;
       document.getElementById('optCover').checked = false;
+      document.getElementById('smartDensity').checked = false;
       setRadioValue('cardStyle', 'compact');
+      setRadioValue('paperTheme', 'mono');
       setWordsPerPage(12, false);
       document.getElementById('definitionDetail').dispatchEvent(new Event('change'));
       updatePreflight();
@@ -7709,7 +8127,7 @@
       const words = getTargetWordsForExport();
       const config = getRenderConfig();
       const versions = [
-        {template:'cloze',clozeType:'word', volumeSubTitle:'练习版（隐藏拼写）'},
+        {template:'cloze',clozeType:'word',exerciseMode:'zh_to_en', volumeSubTitle:'练习版（隐藏拼写）'},
         {template:'standard',clozeType:'zh', volumeSubTitle:'答案版'}
       ].map((override, index) => ({words,config:{...config,...override},hasCover:config.showCover,
         volTitle:override.volumeSubTitle,volFilenamePart:index ? '答案版' : '练习版',pageCount:getPageGroups(words,{...config,...override}).length}));
@@ -7856,15 +8274,15 @@
     };
 
     document.getElementById('exportCsv').onclick = async event => {
-      const words = getSelectedWords(), filename = `${safeExportName(getRenderConfig().selectedBookName)}_学习数据.csv`;
+      const words = getTargetWordsForExport(), filename = `${safeExportName(getRenderConfig().selectedBookName)}_学习数据.csv`;
       await runBackgroundExport({format:'csv',filename,content:VocabAdvanced.toCsv(words)}, 'data', filename, event.currentTarget, '正在导出 CSV…');
     };
     document.getElementById('exportAnki').onclick = async event => {
-      const words = getSelectedWords(), filename = `${safeExportName(getRenderConfig().selectedBookName)}_Anki导入.tsv`;
+      const words = getTargetWordsForExport(), filename = `${safeExportName(getRenderConfig().selectedBookName)}_Anki导入.tsv`;
       await runBackgroundExport({format:'anki',filename,content:VocabAdvanced.toAnki(words)}, 'data', filename, event.currentTarget, '正在生成 Anki 文件…');
     };
     document.getElementById('exportLearningReport').onclick = () => {
-      const words = getProcessedBookWords();
+      const words = getTargetWordsForExport();
       const difficulty = {basic:0,intermediate:0,advanced:0};
       words.forEach(word => difficulty[VocabAdvanced.classifyDifficulty(word)]++);
       const report = {version:1,generatedAt:new Date().toISOString(),book:getRenderConfig().selectedBookName,totalWords:words.length,difficulty,review:VocabWorkbench.reviewSnapshot()};
@@ -7919,19 +8337,41 @@
       }
     });
 
-    const todayValue = new Date().toISOString().slice(0, 10);
+    const todayValue = new Date().toLocaleDateString('sv-SE');
     if (!document.getElementById('reviewStartDate').value) document.getElementById('reviewStartDate').value = todayValue;
     if (!document.getElementById('planStartDate').value) document.getElementById('planStartDate').value = todayValue;
     VocabWorkbench.init({
       words: () => currentBookWords,
+      bookChanged: () => { generatedDailyPlan = null; },
+      restored: () => { renderRecentBooks(); rememberCurrentBook(); },
+      backupSession: () => ({
+        bookPath:currentBookSource, bookName:previewBookTitle.textContent, shuffleSeed,
+        ...(currentBookSource.startsWith('local:') ? {words:currentBookWords} : {})
+      }),
+      restoreSession: async session => {
+        if (!session || !session.bookPath) return;
+        if (Number.isSafeInteger(session.shuffleSeed)) shuffleSeed = session.shuffleSeed;
+        if (session.words) {
+          const words = VocabWorkbench.validateWords(session.words);
+          currentBookWords = words; previewBookTitle.textContent = session.bookName || '本地词书';
+          currentBookSource = customBookIdentity(words, previewBookTitle.textContent);
+          bookRequestId++; VocabWorkbench.bookChanged();
+          rangeEnd.max = words.length; updateDaySelect();
+        } else {
+          const book = findCatalogBook(session.bookPath);
+          if (!book || !await selectSearchedBook(book.category, book.path)) throw new Error('备份中的词书无法加载，请检查内置词库是否完整。');
+        }
+      },
       refresh: () => {
+        generatedDailyPlan = null;
         shuffledOrderCache = null;
         updateDaySelect(); updateBatchSummary(); updateAllScopeSummary(); renderProgressCard(); renderPages();
         bookWordCount.textContent = `${getProcessedBookWords().length} 词`;
         if (directDownloadModal.style.display === 'flex') { updateVolumeSelectOptions(); updatePreflight(true); }
       },
-      replace: (words, name) => {
+      replace: (words, name, skipped = 0) => {
         bookRequestId++; currentBookWords = words; previewBookTitle.textContent = name;
+        showBookLoadNotice(skipped);
         currentBookSource = customBookIdentity(words, name);
         VocabWorkbench.bookChanged(); rangeStart.value = 1; batchStartPage.value = 1;
         rangeEnd.value = Math.min(40, words.length); rangeEnd.max = words.length;
@@ -7947,6 +8387,64 @@
     updateCopyPresetActive();
     syncZhDefinitionCountButtons();
     updateEnDefinitionCountHint();
+
+    const btnQuickLayoutFix = document.getElementById('btnQuickLayoutFix');
+    if (btnQuickLayoutFix) {
+      btnQuickLayoutFix.onclick = () => {
+        document.getElementById('applyAutoLayoutFix').click();
+      };
+    }
+
+    previewArea.addEventListener('click', event => {
+      const btn = event.target.closest('.btn-card-action');
+      if (!btn) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const action = btn.getAttribute('data-action');
+      const wordKey = btn.getAttribute('data-k');
+      if (!wordKey) return;
+      if (action === 'toggle-star') {
+        if (window.VocabWorkbench && VocabWorkbench.toggleReview) {
+          VocabWorkbench.toggleReview(wordKey);
+          renderPages();
+        }
+      } else if (action === 'exclude-word') {
+        if (window.VocabWorkbench && VocabWorkbench.excludeWord) {
+          VocabWorkbench.excludeWord(wordKey);
+        }
+      }
+    });
+
+    const btnCalcDailyWords = document.getElementById('btnCalcDailyWords');
+    if (btnCalcDailyWords) {
+      btnCalcDailyWords.onclick = () => {
+        const deadlineInput = document.getElementById('quickPlanDeadline');
+        const resultEl = document.getElementById('quickPlanResult');
+        if (!deadlineInput || !deadlineInput.value) {
+          if (resultEl) {
+            resultEl.style.display = 'block';
+            resultEl.style.color = '#ef4444';
+            resultEl.textContent = '请先选择目标截止日期';
+          }
+          return;
+        }
+        const targetDate = new Date(deadlineInput.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        targetDate.setHours(0, 0, 0, 0);
+        const diffDays = Math.max(1, Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24)));
+        const words = getProcessedBookWords();
+        const daily = Math.max(1, Math.ceil(words.length / diffDays));
+        dayWordCount.value = daily;
+        dayWordCount.dispatchEvent(new Event('input'));
+        if (resultEl) {
+          resultEl.style.display = 'block';
+          resultEl.style.color = '#0284c7';
+          resultEl.textContent = `距截止日 ${diffDays} 天，已设为每日 ${daily} 词`;
+        }
+      };
+    }
+
     // Start
     initCatalog();
   </script>

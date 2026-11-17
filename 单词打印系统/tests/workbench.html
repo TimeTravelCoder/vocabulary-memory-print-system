@@ -350,7 +350,7 @@
     check('例句挖空忽略大小写并安全处理目标词', !/remember/i.test(clozedExample) && (clozedExample.match(/_+/g) || []).length === 3 && VocabAdvanced.blankExample('Use C++ daily.', 'C++').includes('___'));
     const explicitMorphology = VocabAdvanced.morphology({'单词':'unhappy','词根':'happy','词缀':'un-','同族词':'happiness'});
     const inferredMorphology = VocabAdvanced.morphology({'单词':'unhelpful'});
-    check('词根词缀支持词书字段并可自动推断', explicitMorphology.root === 'happy' && explicitMorphology.family === 'happiness' && inferredMorphology.root === 'help' && /un-/.test(inferredMorphology.affix));
+    check('词根词缀仅使用词书字段，缺少时不猜测', explicitMorphology.root === 'happy' && explicitMorphology.family === 'happiness' && inferredMorphology.root === '' && inferredMorphology.affix === '' && VocabAdvanced.morphology({'单词':'university'}).root === '');
 
     const headerText = VocabAdvanced.renderTemplate('{student} · {class} · {book} · {page}/{pages} · {unknown}', {student:'小明',class:'一班',book:'核心词汇',page:2,pages:8});
     check('自定义页眉页脚只替换允许的占位符', headerText === '小明 · 一班 · 核心词汇 · 2/8 · {unknown}');
@@ -403,6 +403,26 @@
       !html.includes('.dense-page :is(.word-card-academic') &&
       !html.includes('.dense-page .word-card-dict') &&
       html.includes('排版结构：学术精装、经典线框、极简手账为经典'));
+
+    VocabWorkbench.excludeWord('testexclusion');
+    check('一键排除熟词追加到熟词列表并更新排除集',
+      $('familiarWords').value.includes('testexclusion'));
+
+    VocabWorkbench.renderMergeBookOptions('词书A');
+    const mergeOpts = Array.from($('mergeBookSelect').options);
+    check('合并第二本词书支持关键字即时筛选',
+      mergeOpts.length === 2 && mergeOpts[1].textContent.includes('词书A'));
+    VocabWorkbench.renderMergeBookOptions('');
+
+    check('场景快捷预设在第一页顶部清晰排布',
+      $('scenarioPresetSection')?.closest('#tab-basic') !== null &&
+      Array.from(root.querySelectorAll('.scenario-btn')).length === 6);
+
+    check('学习进度卡片提升至打印范围区第一屏',
+      $('progressCard')?.closest('#scopeSection') !== null && Boolean($('pcBadge')));
+
+    check('预览工具栏包含排版溢出告警与一键优化按钮',
+      Boolean(doc.getElementById('previewOverflowAlert')) && Boolean(doc.getElementById('btnQuickLayoutFix')));
   } catch (error) {
     failures++;
     lines.push('ERROR ' + error.stack);
