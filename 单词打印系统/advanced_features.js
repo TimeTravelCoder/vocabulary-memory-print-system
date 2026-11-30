@@ -333,6 +333,249 @@
     return `https://api.qrserver.com/v1/create-qr-code/?size=${clamp(size, 48, 240)}x${clamp(size, 48, 240)}&margin=0&data=${encodeURIComponent(safe)}`;
   }
 
+  const qrSvgCache = new Map();
+  function qrSvg(url, label = '') {
+    const safe = sanitizeHttpUrl(url);
+    if (!safe) return '';
+    const cacheKey = `${safe}\u001f${label}`;
+    if (qrSvgCache.has(cacheKey)) return qrSvgCache.get(cacheKey);
+    const bytes = Array.from(new TextEncoder().encode(safe));
+    const versions = [
+      null,
+      {size:21, blocks:[[19,7]], align:[]},
+      {size:25, blocks:[[34,10]], align:[6,18]},
+      {size:29, blocks:[[55,15]], align:[6,22]},
+      {size:33, blocks:[[80,20]], align:[6,26]},
+      {size:37, blocks:[[108,26]], align:[6,30]},
+      {size:41, blocks:[[68,18],[68,18]], align:[6,34]}
+    ];
+    let ver = 1;
+    while (ver < versions.length && bytes.length + 2 > versions[ver].blocks.reduce((sum, b) => sum + b[0], 0)) ver++;
+    if (ver >= versions.length) return '';
+    const {size, blocks, align} = versions[ver];
+    const totalData = blocks.reduce((sum, b) => sum + b[0], 0);
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    bytes.forEach(b => pushBits(b, 8));
+    for (let i = 0; i < 4 && bits.length < totalData * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const dataBytes = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataBytes.push(b);
+    }
+    for (let pad = 0; dataBytes.length < totalData; pad++) dataBytes.push(pad % 2 ? 0x11 : 0xec);
+
+    const exp = new Uint8Array(512), log = new Uint8Array(256);
+    for (let x = 1, i = 0; i < 255; i++) { exp[i] = exp[i + 255] = x; log[x] = i; x = (x << 1) ^ (x & 128 ? 0x11d : 0); }
+    const gfMul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+    const rsEncode = (msg, ecLen) => {
+      let gen = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= gfMul(gen[j], exp[i]); }
+        gen = next;
+      }
+      const rem = new Array(ecLen).fill(0);
+      for (const byte of msg) {
+        const factor = byte ^ rem.shift();
+        rem.push(0);
+        for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+      }
+      return rem;
+    };
+
+    let offset = 0;
+    const dataBlocks = [], ecBlocks = [];
+    for (const [dLen, eLen] of blocks) {
+      const chunk = dataBytes.slice(offset, offset + dLen);
+      offset += dLen;
+      dataBlocks.push(chunk);
+      ecBlocks.push(rsEncode(chunk, eLen));
+    }
+    const codewords = [];
+    const maxD = Math.max(...dataBlocks.map(b => b.length));
+    for (let i = 0; i < maxD; i++) for (const b of dataBlocks) if (i < b.length) codewords.push(b[i]);
+    const maxE = Math.max(...ecBlocks.map(b => b.length));
+    for (let i = 0; i < maxE; i++) for (const b of ecBlocks) if (i < b.length) codewords.push(b[i]);
+
+    const grid = Array.from({length:size}, () => new Int8Array(size));
+    const reserved = Array.from({length:size}, () => new Uint8Array(size));
+    const setMod = (r, c, dark) => { if (r >= 0 && r < size && c >= 0 && c < size) { grid[r][c] = dark ? 1 : 0; reserved[r][c] = 1; } };
+    const finder = (tr, tc) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const dark = inOuter && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        setMod(tr + r, tc + c, dark);
+      }
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) { setMod(6, i, i % 2 === 0); setMod(i, 6, i % 2 === 0); }
+    for (const r of align) for (const c of align) {
+      if (reserved[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+    }
+    for (let i = 0; i < 9; i++) { reserved[8][i] = 1; reserved[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = 1; reserved[size - 1 - i][8] = 1; }
+    setMod(size - 8, 8, true);
+
+    let bitIdx = 0;
+    const stream = [];
+    codewords.forEach(cw => { for (let i = 7; i >= 0; i--) stream.push((cw >>> i) & 1); });
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      const upward = ((size - 1 - col) >> 1) % 2 === 0;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? size - 1 - step : step;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (reserved[r][c]) continue;
+          const bit = bitIdx < stream.length ? stream[bitIdx++] : 0;
+          grid[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+        }
+      }
+    }
+    const fmt = 0x77c4;
+    const fBits = Array.from({length:15}, (_, i) => (fmt >>> i) & 1);
+    const fPos1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const fPos2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+    for (let i = 0; i < 15; i++) {
+      grid[fPos1[i][0]][fPos1[i][1]] = fBits[14 - i];
+      grid[fPos2[i][0]][fPos2[i][1]] = fBits[14 - i];
+    }
+
+    const paths = [];
+    for (let r = 0; r < size; r++) {
+      let c = 0;
+      while (c < size) {
+        if (!grid[r][c]) { c++; continue; }
+        let run = 1;
+        while (c + run < size && grid[r][c + run]) run++;
+        paths.push(`M${c + 1} ${r + 1}h${run}v1h-${run}z`);
+        c += run;
+      }
+    }
+    const aria = label ? ` role="img" aria-label="${escapeHtml(label)}"` : ' aria-hidden="true"';
+    const svg = `<svg class="vocab-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size + 2} ${size + 2}" shape-rendering="crispEdges"${aria}><rect width="${size + 2}" height="${size + 2}" fill="#fff"/><path d="${paths.join('')}" fill="#111"/></svg>`;
+    if (qrSvgCache.size > 600) qrSvgCache.clear();
+    qrSvgCache.set(cacheKey, svg);
+    return svg;
+  }
+
+  function splitDelimitedLine(line, delimiter) {
+    const out = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === delimiter && !inQuotes) {
+        out.push(cur.trim()); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseWordImportText(rawText, fileName = '') {
+    const cleaned = String(rawText || '').replace(/^\ufeff/, '').trim();
+    if (!cleaned) return [];
+    const lowerName = String(fileName || '').toLowerCase();
+    if (lowerName.endsWith('.json') || cleaned.startsWith('[') || cleaned.startsWith('{')) {
+      const parsed = JSON.parse(cleaned);
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.words) ? parsed.words : null);
+      if (!arr) throw new Error('JSON 必须是数组或包含 words 数组的对象');
+      return arr.map(item => {
+        if (typeof item === 'string') return {'单词': item.trim()};
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+          const w = String(item['单词'] || item.word || item.headword || item.Front || '').trim();
+          if (!w) return null;
+          return {
+            ...item,
+            '单词': w,
+            '美音': String(item['美音'] || item.us || item.phonetic || ''),
+            '英音': String(item['英音'] || item.uk || ''),
+            '释义(中文)': String(item['释义(中文)'] || item['中文释义'] || item.zh || item.meaning || item.translation || ''),
+            '释义(英文)': String(item['释义(英文)'] || item['英文释义'] || item.en || item.definition || ''),
+            ...(item['例句'] || item.example ? {'例句': String(item['例句'] || item.example)} : {}),
+            ...(item['词根'] || item.root ? {'词根': String(item['词根'] || item.root)} : {}),
+            ...(item['词缀'] || item.affix ? {'词缀': String(item['词缀'] || item.affix)} : {}),
+            ...(item['同族词'] || item.family ? {'同族词': String(item['同族词'] || item.family)} : {})
+          };
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
+    const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+    if (!lines.length) return [];
+
+    const hasTabs = lines.some(l => l.includes('\t'));
+    const looksLikeMultiColCsv = !hasTabs && (lowerName.endsWith('.csv') || (lines.length > 1 && lines[0].includes(',') && /单词|word|释义|meaning|front|phonetic|音标|词根|例句/i.test(lines[0])));
+    if (hasTabs || looksLikeMultiColCsv) {
+      const delim = hasTabs ? '\t' : ',';
+      const rows = lines.map(l => splitDelimitedLine(l, delim));
+      const first = rows[0].map(c => c.toLowerCase());
+      const headerMatch = first.some(c => ['单词','word','front','headword','中文释义','释义(中文)','meaning','back','词根','例句'].includes(c));
+      let colMap = {word:0, zh:1, en:2, us:-1, uk:-1, ex:-1, root:-1, affix:-1, family:-1};
+      let startRow = 0;
+      if (headerMatch) {
+        startRow = 1;
+        colMap = {word:-1, zh:-1, en:-1, us:-1, uk:-1, ex:-1, root:-1, affix:-1, family:-1};
+        first.forEach((h, idx) => {
+          if (colMap.word < 0 && /^(单词|word|front|headword|词汇)$/.test(h)) colMap.word = idx;
+          else if (colMap.zh < 0 && /^(释义\(中文\)|中文释义|释义|中文|zh|meaning|back|translation)$/.test(h)) colMap.zh = idx;
+          else if (colMap.en < 0 && /^(释义\(英文\)|英文释义|英文|en|definition)$/.test(h)) colMap.en = idx;
+          else if (colMap.us < 0 && /^(美音|音标|us|phonetic)$/.test(h)) colMap.us = idx;
+          else if (colMap.uk < 0 && /^(英音|uk)$/.test(h)) colMap.uk = idx;
+          else if (colMap.ex < 0 && /^(例句|英文例句|example|sentence)$/.test(h)) colMap.ex = idx;
+          else if (colMap.root < 0 && /^(词根|root)$/.test(h)) colMap.root = idx;
+          else if (colMap.affix < 0 && /^(词缀|affix)$/.test(h)) colMap.affix = idx;
+          else if (colMap.family < 0 && /^(同族词|同根词|派生词|family)$/.test(h)) colMap.family = idx;
+        });
+        if (colMap.word < 0) colMap.word = 0;
+      }
+      return rows.slice(startRow).map(cols => {
+        const w = String(cols[colMap.word] || '').trim();
+        if (!w) return null;
+        const entry = {'单词': w};
+        if (colMap.us >= 0 && cols[colMap.us]) entry['美音'] = cols[colMap.us];
+        if (colMap.uk >= 0 && cols[colMap.uk]) entry['英音'] = cols[colMap.uk];
+        if (colMap.zh >= 0 && cols[colMap.zh]) entry['释义(中文)'] = cols[colMap.zh];
+        if (colMap.en >= 0 && cols[colMap.en]) entry['释义(英文)'] = cols[colMap.en];
+        if (colMap.ex >= 0 && cols[colMap.ex]) entry['例句'] = cols[colMap.ex];
+        if (colMap.root >= 0 && cols[colMap.root]) entry['词根'] = cols[colMap.root];
+        if (colMap.affix >= 0 && cols[colMap.affix]) entry['词缀'] = cols[colMap.affix];
+        if (colMap.family >= 0 && cols[colMap.family]) entry['同族词'] = cols[colMap.family];
+        return entry;
+      }).filter(Boolean);
+    }
+
+    const out = [];
+    for (const line of lines) {
+      const stripped = line.replace(/^\d+[\.\、\)\s]+/, '').trim();
+      if (!stripped) continue;
+      // Plain comma/semicolon word list on a single line without Chinese characters
+      if (!/[\u4e00-\u9fff]/.test(stripped) && /[,，;；]/.test(stripped)) {
+        stripped.split(/[,，;；]+/).map(s => s.trim()).filter(Boolean).forEach(w => out.push({'单词': w}));
+        continue;
+      }
+      // Line containing English word followed by Chinese meaning or POS tag, e.g. "abandon vt. 放弃" or "look up 查阅"
+      const inlineMatch = stripped.match(/^([A-Za-z][A-Za-z0-9'’\-\s\.\/]*?)\s+((?:(?:n|v|vi|vt|adj|adv|prep|conj|pron|num|art|int)\.\s*)?[\u4e00-\u9fff（(].*)$/i);
+      if (inlineMatch) {
+        out.push({'单词': inlineMatch[1].trim(), '释义(中文)': inlineMatch[2].trim()});
+      } else {
+        out.push({'单词': stripped});
+      }
+    }
+    return out;
+  }
+
   function buildDailyPlan(words, options = {}) {
     const list = Array.from(words || []);
     const start = parseDate(options.startDate) || parseDate(isoDate(new Date()));
@@ -377,6 +620,210 @@
     return output;
   }
 
+  const COMMON_STOPWORDS = new Set([
+    'a','an','the','and','or','but','if','so','as','at','by','for','in','of','on','to','up','out','off','into','onto','upon','from','with','without','within','about','above','across','after','against','along','among','around','before','behind','below','beneath','beside','between','beyond','during','except','inside','near','outside','over','past','since','through','throughout','toward','towards','under','until','via',
+    'i','me','my','mine','myself','you','your','yours','yourself','he','him','his','himself','she','her','hers','herself','it','its','itself','we','us','our','ours','ourselves','they','them','their','theirs','themselves','who','whom','whose','which','what','that','this','these','those','such','each','every','either','neither','both','all','any','some','no','none','one','ones','other','others','another','many','much','more','most','few','fewer','fewest','little','less','least','own','same',
+    'am','is','are','was','were','be','been','being','have','has','had','having','do','does','did','doing','done','will','would','shall','should','can','could','may','might','must','ought','need','dare','used',
+    'not','no','nor','yes','very','too','also','just','only','even','still','already','yet','ever','never','always','often','sometimes','usually','again','here','there','where','when','why','how','then','than','thus','therefore','however','though','although','because','unless','while','whether',
+    'get','got','getting','make','made','making','go','went','gone','going','come','came','coming','take','took','taken','taking','give','gave','given','giving','see','saw','seen','seeing','know','knew','known','knowing','think','thought','thinking','say','said','saying','tell','told','telling','put','putting','let','keep','kept','find','found','seem','seemed','look','looked','use','used','using','work','worked','day','days','time','times','year','years','way','ways','man','men','woman','women','people','thing','things','part','good','new','first','last','long','great','old','right','big','high','small','large'
+  ]);
+
+  const IRREGULAR_LEMMAS = {
+    went:'go', gone:'go', came:'come', taken:'take', took:'take', gave:'give', given:'give',
+    saw:'see', seen:'see', knew:'know', known:'know', thought:'think', bought:'buy', brought:'bring',
+    caught:'catch', taught:'teach', sought:'seek', fought:'fight', wrote:'write', written:'write',
+    drove:'drive', driven:'drive', rode:'ride', ridden:'ride', rose:'rise', risen:'rise',
+    spoke:'speak', spoken:'speak', broke:'break', broken:'break', chose:'choose', chosen:'choose',
+    froze:'freeze', frozen:'freeze', stole:'steal', stolen:'steal', wore:'wear', worn:'wear',
+    tore:'tear', torn:'tear', bore:'bear', born:'bear',borne:'bear', swore:'swear', sworn:'swear',
+    grew:'grow', grown:'grow', threw:'throw', thrown:'throw', blew:'blow', blown:'blow',
+    flew:'fly', flown:'fly', drew:'draw', drawn:'draw', Begin:'begin', began:'begin', begun:'begin',
+    sang:'sing', sung:'sing', rang:'ring', rung:'ring', sank:'sink', sunk:'sink', drank:'drink', drunk:'drink',
+    swam:'swim', swum:'swim', ran:'run', sat:'sit', stood:'stand', understood:'understand',
+    held:'hold', led:'lead', fed:'feed', met:'meet', bled:'bleed', sped:'speed',
+    paid:'pay', laid:'lay', said:'say', sent:'send', spent:'spend', lent:'lend', built:'build',
+    felt:'feel', slept:'sleep', kept:'keep', wept:'weep', swept:'sweep', crept:'creep',
+    left:'leave', lost:'lose', meant:'mean', dealt:'deal', dreamt:'dream', learnt:'learn',
+    heard:'hear', sold:'sell', told:'tell', Mimo:'mimo', children:'child', mice:'mouse',
+    teeth:'tooth', feet:'foot', geese:'goose', phenomena:'phenomenon', criteria:'criterion',
+    analyses:'analysis', crises:'crisis', theses:'thesis', hypotheses:'hypothesis', indices:'index', matrices:'matrix'
+  };
+
+  function lemmaCandidates(rawWord) {
+    const lower = String(rawWord || '').toLowerCase().replace(/^['’\-]+|['’\-]+$/g, '');
+    if (!lower) return [];
+    const set = new Set();
+    if (IRREGULAR_LEMMAS[lower]) set.add(IRREGULAR_LEMMAS[lower]);
+    if (lower.length > 4 && lower.endsWith('ies') && !/[aeiou]ies$/.test(lower)) {
+      set.add(lower.slice(0, -3) + 'y');
+    }
+    if (lower.length > 4 && lower.endsWith('ied') && !/[aeiou]ied$/.test(lower)) {
+      set.add(lower.slice(0, -3) + 'y');
+    }
+    if (lower.length > 5 && lower.endsWith('ing')) {
+      const stem = lower.slice(0, -3);
+      if (stem.length >= 3 && stem.at(-1) === stem.at(-2) && !/[aeioulsz]/.test(stem.at(-1))) set.add(stem.slice(0, -1));
+      set.add(stem);
+      set.add(stem + 'e');
+    }
+    if (lower.length > 4 && lower.endsWith('ed') && !lower.endsWith('eed')) {
+      const stem = lower.slice(0, -2);
+      if (stem.length >= 3 && stem.at(-1) === stem.at(-2) && !/[aeioulsz]/.test(stem.at(-1))) set.add(stem.slice(0, -1));
+      set.add(stem);
+      set.add(stem + 'e');
+      if (lower.endsWith('ed')) set.add(lower.slice(0, -1));
+    }
+    if (lower.length > 4 && /(ches|shes|xes|zes|sses)$/.test(lower)) {
+      set.add(lower.slice(0, -2));
+    } else if (lower.length > 3 && lower.endsWith('s') && !/(ss|us|is|os)$/.test(lower)) {
+      set.add(lower.slice(0, -1));
+    }
+    set.add(lower);
+    return Array.from(set).filter(w => w.length >= 2);
+  }
+
+  function extractWordsFromArticle(text, options = {}) {
+    const minLength = clamp(options.minLength ?? 4, 2, 20);
+    const excludeStopwords = options.excludeStopwords !== false;
+    const raw = String(text || '');
+    const tokens = raw.match(/[A-Za-z][A-Za-z'’\-]*[A-Za-z]|[A-Za-z]{2,}/g) || [];
+    const seen = new Map();
+    for (const tok of tokens) {
+      const cleaned = tok.replace(/’/g, "'").replace(/'(s|d|m|re|ve|ll|t)$/i, '');
+      if (!cleaned || cleaned.includes('--')) continue;
+      const lower = cleaned.toLowerCase();
+      if (excludeStopwords && COMMON_STOPWORDS.has(lower)) continue;
+      const candidates = lemmaCandidates(lower);
+      const primary = candidates[0] || lower;
+      if (excludeStopwords && COMMON_STOPWORDS.has(primary)) continue;
+      if (latinLength(primary) < minLength && latinLength(lower) < minLength) continue;
+      if (!seen.has(primary)) {
+        seen.set(primary, {word: primary, surface: cleaned, count: 1, candidates});
+      } else {
+        seen.get(primary).count++;
+      }
+    }
+    return Array.from(seen.values());
+  }
+
+  function sampleImportText(mode = 'inline') {
+    if (mode === 'plain') {
+      return 'resilience\ninterdisciplinary\nmitigate\nlook up\nunprecedented\nscrutinize';
+    }
+    if (mode === 'csv') {
+      return [
+        '单词,美音,英音,中文释义,英文释义,例句,词根,词缀',
+        'resilience,/rɪˈzɪliəns/,/rɪˈzɪliəns/,"n. 韧性；恢复力；弹性","ability to recover quickly from difficulties","She showed great resilience under pressure.",salire (跳),re- + -ence',
+        'interdisciplinary,/ˌɪntərdɪsəˈplɪneri/,/ˌɪntədɪsəˈplɪnəri/,"adj. 跨学科的","involving two or more academic disciplines","Climate research requires an interdisciplinary approach.",disciplina,inter- + -ary',
+        'mitigate,/ˈmɪtɪɡeɪt/,/ˈmɪtɪɡeɪt/,"vt. 减轻；缓和","make less severe, serious, or painful","Trees help mitigate urban heat.",mitis (温和),-ate'
+      ].join('\n');
+    }
+    if (mode === 'json') {
+      return JSON.stringify([
+        {
+          '单词': 'resilience',
+          '美音': '/rɪˈzɪliəns/',
+          '英音': '/rɪˈzɪliəns/',
+          '释义(中文)': 'n. 韧性；恢复力；弹性',
+          '释义(英文)': 'the capacity to recover quickly from difficulties',
+          '例句': 'She showed remarkable resilience after the setback.',
+          '词根': 'salire (跳跃)',
+          '词缀': 're- (回) + -ence'
+        },
+        {
+          '单词': 'scrutinize',
+          '美音': '/ˈskruːtənaɪz/',
+          '英音': '/ˈskruːtənaɪz/',
+          '释义(中文)': 'vt. 仔细检查；细致审查',
+          '释义(英文)': 'examine or inspect closely and thoroughly',
+          '例句': 'Auditors scrutinized every transaction in the report.',
+          '词根': 'scruta (搜寻)',
+          '词缀': '-ize'
+        }
+      ], null, 2);
+    }
+    return [
+      'resilience n. 韧性；恢复力',
+      'interdisciplinary adj. 跨学科的',
+      'mitigate vt. 减轻；缓和',
+      'scrutinize vt. 仔细审查；细看',
+      'look up 查阅；好转'
+    ].join('\n');
+  }
+
+  function buildImportTemplate(kind = 'csv') {
+    if (kind === 'json') {
+      return {
+        filename: '自定义词表标准模板.json',
+        mime: 'application/json;charset=utf-8',
+        content: sampleImportText('json')
+      };
+    }
+    if (kind === 'txt') {
+      return {
+        filename: '自定义词表极简模板.txt',
+        mime: 'text/plain;charset=utf-8',
+        content: [
+          '# 单词记忆本 · 极简自定义词表模板（以 # 开头的说明行会自动忽略）',
+          '# 写法一：仅写英文单词或短语（导入时系统自动从 8.1 万内置词库配齐音标与中英释义）',
+          'abandon',
+          'unprecedented',
+          'look up',
+          '',
+          '# 写法二：英文单词 + 空格 + 自定义中文释义（保留你自己的重点义项，自动补齐音标）',
+          'resilience n. 韧性；恢复力',
+          'address vt. 处理；应对（熟词僻义）'
+        ].join('\r\n')
+      };
+    }
+    return {
+      filename: '自定义词表Excel模板.csv',
+      mime: 'text/csv;charset=utf-8',
+      content: '\ufeff' + sampleImportText('csv').replace(/\n/g, '\r\n')
+    };
+  }
+
+  function buildAiWordlistPrompt(rawTopic = '') {
+    const context = String(rawTopic || '').trim() || '【在此粘贴你的课文/真题段落/乱序生词笔记，或输入词表主题】';
+    return [
+      '请将下方提供的英语学习材料整理为“A4 单词记忆本系统”可直接导入的标准 JSON 数组格式。',
+      '严格要求：',
+      '1. 仅输出纯 JSON 数组（不要输出多余解释文字），每个元素包含以下字段：',
+      '   - "单词": 英文原形单词或核心短语（必填）',
+      '   - "美音": 国际音标，如 "/rɪˈzɪliəns/"',
+      '   - "英音": 国际音标，如 "/rɪˈzɪliəns/"',
+      '   - "释义(中文)": 含词性的精炼中文释义，多义项用分号隔开，如 "n. 韧性；恢复力"',
+      '   - "释义(英文)": 简明地道的英文释义',
+      '   - "例句": 1 句贴合考试语境的地道英文例句',
+      '   - "词根": 核心词根及含义（无则留空字符串 ""）',
+      '   - "词缀": 前后缀拆解（无则留空字符串 ""）',
+      '2. 待整理内容如下：',
+      context
+    ].join('\n');
+  }
+
+  function flashcardSheets(words, perSheet = 8) {
+    const list = Array.from(words || []);
+    const cols = 2;
+    const rows = Math.max(1, Math.floor(clamp(perSheet, 2, 16) / cols));
+    const capacity = cols * rows;
+    const sheets = [];
+    for (let offset = 0; offset < list.length || (!list.length && offset === 0); offset += capacity) {
+      const slice = list.slice(offset, offset + capacity);
+      const frontRows = [], backRows = [];
+      for (let r = 0; r < rows; r++) {
+        const left = slice[r * 2] || null;
+        const right = slice[r * 2 + 1] || null;
+        frontRows.push([left, right]);
+        // Mirrored horizontal order [right, left] so long-edge duplex printing aligns front & back!
+        backRows.push([right, left]);
+      }
+      sheets.push({sheet: sheets.length + 1, frontRows, backRows, count: slice.length});
+      if (!list.length) break;
+    }
+    return sheets;
+  }
+
   function shortcutAction(event) {
     const tag = String(event?.target?.tagName || '').toLowerCase();
     if (['input','textarea','select'].includes(tag) || event?.target?.isContentEditable) return null;
@@ -396,7 +843,8 @@
     firstLetterMask, missingLetterMask, buildPracticeWord, resolveExerciseMode, parseIntervals, reviewSchedule,
     normalizeReviewItem, advanceReview, reviewPriority, bookletOrder, blankExample, morphology,
     renderTemplate, renderSafeTemplate, mergeWordbooks, exportRows, toCsv, toTsv, toAnki,
-    sanitizeHttpUrl, pronunciationUrl, qrImageUrl, buildDailyPlan, estimateCost,
-    calibrationConfig, prepareBatchQueue, shortcutAction
+    sanitizeHttpUrl, pronunciationUrl, qrImageUrl, qrSvg, parseWordImportText,
+    lemmaCandidates, extractWordsFromArticle, sampleImportText, buildImportTemplate, buildAiWordlistPrompt, flashcardSheets,
+    buildDailyPlan, estimateCost, calibrationConfig, prepareBatchQueue, shortcutAction
   });
 })();

@@ -246,6 +246,60 @@ class ExportTests(unittest.TestCase):
             content = response.read().decode('utf-8')
             self.assertIn('<svg', content)
 
+    def test_lookup_api_enriches_from_corpus_and_validates_input(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            book_a = Path(temp_dir) / 'a.json'
+            book_b = Path(temp_dir) / 'b.json'
+            book_a.write_text(json.dumps([
+                {'单词': 'Resilience', '美音': '/rɪˈzɪliəns/', '释义(中文)': 'n. 韧性'},
+                {'单词': 'look up', '释义(中文)': '查阅'},
+            ], ensure_ascii=False), encoding='utf-8')
+            book_b.write_text(json.dumps([
+                {'单词': 'resilience', '英音': '/rɪˈzɪliəns/', '释义(英文)': 'ability to recover'},
+            ], ensure_ascii=False), encoding='utf-8')
+            with patch.object(server, 'DATA_DIR', temp_dir):
+                with self.request('/api/lookup', payload={'words': ['  RESILIENCE ', 'Look   Up', 'unknownword']}) as res:
+                    self.assertEqual(res.status, 200)
+                    body = json.load(res)
+                    self.assertEqual(body['matched'], 2)
+                    self.assertEqual(body['matches']['resilience']['释义(中文)'], 'n. 韧性')
+                    self.assertEqual(body['matches']['resilience']['释义(英文)'], 'ability to recover')
+                    self.assertEqual(body['matches']['look up']['释义(中文)'], '查阅')
+                with self.request('/api/lookup', payload={'words': 'not-a-list'}) as bad_res:
+                    self.assertEqual(bad_res.status, 400)
+
+    def test_cli_parse_args(self):
+        defaults = server.parse_args([])
+        self.assertEqual(defaults.port, 8899)
+        self.assertFalse(defaults.no_browser)
+        custom = server.parse_args(['--port', '9020', '--no-browser'])
+        self.assertEqual(custom.port, 9020)
+        self.assertTrue(custom.no_browser)
+
+    def test_renderer_strips_active_tags_and_injects_csp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            html = Path(folder) / 'unsafe.html'
+            pdf = Path(folder) / 'safe.pdf'
+            html.write_text(
+                '<html><head><title>x</title></head><body><h1>ok</h1>'
+                '<script>alert(1)</script><iframe src="file:///etc/passwd"></iframe></body></html>',
+                encoding='utf-8',
+            )
+            captured_cmd = []
+
+            def popen(cmd, **kwargs):
+                captured_cmd.extend(cmd)
+                pdf.write_bytes(b'%PDF-safe')
+                return FakeProcess()
+
+            with patch.object(server.subprocess, 'Popen', side_effect=popen):
+                server.render_pdf('edge', str(html), str(pdf))
+            sanitized = html.read_text(encoding='utf-8')
+            self.assertNotIn('<script', sanitized.lower())
+            self.assertNotIn('<iframe', sanitized.lower())
+            self.assertIn('Content-Security-Policy', sanitized)
+            self.assertIn('--blink-settings=scriptEnabled=false', captured_cmd)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -50,7 +50,7 @@
     'reviewPacketScope','weakWordBoost','bindingMode','calibrationScale','calibrationOffsetX','calibrationOffsetY',
     'bookletMode','customHeader','customFooter','studentName','className','planStartDate','planDeadline','dailyWordTarget',
     'printCopies','paperPrice','inkPrice','showPronunciationQr','qrProvider','multiBookMode','batchExportFormat',
-    'optWordSlot','optPhoneticSlot','optZhDefinitionSlot','optEnDefinitionSlot'
+    'optWordSlot','optPhoneticSlot','optZhDefinitionSlot','optEnDefinitionSlot','flashcardMode'
   ];
   const radioSettings = ['enDefCount','templateMode','clozeType','cardStyle','paperTheme','fontSizeMode','marginMode','wordOrder','phoneticType','wordTagMode'];
   function settings() {
@@ -181,6 +181,20 @@
     }
     refresh();
   }
+  function unexcludeWord(k) {
+    k = key(k);
+    if (!k) return;
+    excluded.delete(k);
+    const familiarEl = $('familiarWords');
+    if (familiarEl) {
+      const remaining = familiarEl.value
+        .split(/[\n,，;；]+/)
+        .map(s => s.trim())
+        .filter(s => s && key(s) !== k);
+      familiarEl.value = remaining.join('\n');
+    }
+    refresh();
+  }
   function downloadJson(value, name) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type:'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -286,7 +300,21 @@
     }
     const baseWords = callbacks.words();
     let skipped = 0;
-    const batches = await Promise.all(selected.map(async file => validateWords(JSON.parse(await file.text()), count => { skipped += count; })));
+    const batches = await Promise.all(selected.map(async file => {
+      const rawText = await file.text();
+      const fileName = String(file.name || '');
+      const trimmed = rawText.replace(/^\ufeff/, '').trim();
+      const isJson = /\.json$/i.test(fileName) || !fileName || trimmed.startsWith('[') || trimmed.startsWith('{');
+      if (isJson) {
+        const parsed = JSON.parse(rawText);
+        const normalized = Array.isArray(parsed) && parsed.length && parsed.every(item => typeof item === 'string')
+          ? parsed.map(word => ({'单词': word}))
+          : parsed;
+        return validateWords(normalized, count => { skipped += count; });
+      }
+      const parsedText = window.VocabAdvanced?.parseWordImportText?.(rawText, fileName) || [];
+      return validateWords(parsedText, count => { skipped += count; });
+    }));
     if (callbacks.words() !== baseWords) throw new Error('读取期间当前词书已切换，请重新选择要合并的文件');
     const books = [{name:'当前词书', words:baseWords}, ...batches.map((words, index) => ({name:selected[index].name || `本地词书${index + 1}`, words}))];
     const words = window.VocabAdvanced?.mergeWordbooks?.(books, 'union') || baseWords.concat(...batches);
@@ -439,12 +467,107 @@
     }
     return output;
   }
+  const EDITABLE_WORD_FIELDS = ['美音','英音','释义(中文)','释义(英文)','例句','词根','词缀','同族词'];
+  function normalizeCustomBooks(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const item of raw.slice(0, 50)) {
+      if (!isRecord(item) || typeof item.id !== 'string' || typeof item.name !== 'string' || !Array.isArray(item.words)) continue;
+      try {
+        const valid = validateWords(item.words);
+        if (!valid.length) continue;
+        out.push({
+          id: item.id.slice(0, 80),
+          name: item.name.trim().slice(0, 60) || '未命名词表',
+          count: valid.length,
+          updatedAt: String(item.updatedAt || ''),
+          words: valid
+        });
+      } catch {}
+    }
+    return out;
+  }
+  function listCustomBooks() {
+    return normalizeCustomBooks(read('vocab_custom_books_v1', [])).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+  function getCustomBook(id) {
+    return listCustomBooks().find(b => b.id === id) || null;
+  }
+  function saveCustomBook(name, words, existingId = '') {
+    const valid = validateWords(words);
+    const cleanName = String(name || '').trim().slice(0, 60) || '自定义生词本';
+    const current = listCustomBooks();
+    const matchById = existingId ? current.findIndex(b => b.id === existingId) : -1;
+    const matchByName = matchById < 0 ? current.findIndex(b => b.name === cleanName) : matchById;
+    const id = matchByName >= 0 ? current[matchByName].id : `custom:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const entry = {id, name: cleanName, count: valid.length, updatedAt: new Date().toISOString(), words: valid};
+    const next = current.filter((_, idx) => idx !== matchByName);
+    next.unshift(entry);
+    write('vocab_custom_books_v1', next.slice(0, 50));
+    return entry;
+  }
+  function deleteCustomBook(id) {
+    const next = listCustomBooks().filter(b => b.id !== id);
+    write('vocab_custom_books_v1', next);
+    return next;
+  }
+  function getWordEdits(bookKey) {
+    if (!bookKey) return Object.create(null);
+    const all = record(read('vocab_word_edits_v1', {}));
+    return record(all[bookKey]);
+  }
+  function saveWordEdit(bookKey, wordOrKey, patch) {
+    const k = key(isRecord(wordOrKey) ? wordOrKey['单词'] : wordOrKey);
+    if (!bookKey || !k || !isRecord(patch)) return false;
+    const cleanPatch = {};
+    for (const field of EDITABLE_WORD_FIELDS) {
+      if (Object.hasOwn(patch, field)) cleanPatch[field] = String(patch[field] ?? '').trim().slice(0, 1000);
+    }
+    const all = record(read('vocab_word_edits_v1', {}));
+    const bookEdits = record(all[bookKey]);
+    bookEdits[k] = {...record(bookEdits[k]), ...cleanPatch};
+    all[bookKey] = bookEdits;
+    write('vocab_word_edits_v1', all);
+    if (String(bookKey).startsWith('custom:')) {
+      const books = listCustomBooks();
+      const idx = books.findIndex(b => b.id === bookKey);
+      if (idx >= 0) {
+        books[idx].words = books[idx].words.map(w => key(w['单词']) === k ? {...w, ...cleanPatch} : w);
+        books[idx].updatedAt = new Date().toISOString();
+        write('vocab_custom_books_v1', books);
+      }
+    }
+    return true;
+  }
+  function clearWordEdit(bookKey, wordOrKey) {
+    const k = key(isRecord(wordOrKey) ? wordOrKey['单词'] : wordOrKey);
+    if (!bookKey || !k) return false;
+    const all = record(read('vocab_word_edits_v1', {}));
+    if (!isRecord(all[bookKey]) || !Object.hasOwn(all[bookKey], k)) return false;
+    delete all[bookKey][k];
+    if (!Object.keys(all[bookKey]).length) delete all[bookKey];
+    write('vocab_word_edits_v1', all);
+    return true;
+  }
+  function applyWordEdits(bookKey, words) {
+    const edits = getWordEdits(bookKey);
+    if (!Object.keys(edits).length) return words;
+    return Array.from(words || []).map(w => {
+      const k = key(w?.['单词']);
+      const patch = k ? edits[k] : null;
+      if (!patch) return w;
+      const base = w._original || {...w};
+      return {...w, ...patch, _original: base, _edited: true};
+    });
+  }
   function createBackup() {
     return {
       version:2, review:reviewSnapshot(), presets, settings:settings(), layout:snapshot(),
       excludedWords:Array.from(excluded),
       printRecords:read('vocab_print_records', {}),
       recentBooks:read('vocab_recent_books_v1', []),
+      customBooks:listCustomBooks(),
+      wordEdits:read('vocab_word_edits_v1', {}),
       session:callbacks.backupSession?.() || null
     };
   }
@@ -465,8 +588,19 @@
       if (data.session?.words !== undefined) {
         let skipped = 0;
         validateWords(data.session.words, count => { skipped = count; });
-        if (skipped || !data.session.bookPath.startsWith('local:')) throw new Error('备份中的本地词书数据不正确');
+        if (skipped || (!data.session.bookPath.startsWith('local:') && !data.session.bookPath.startsWith('custom:'))) throw new Error('备份中的本地词书数据不正确');
       }
+    }
+    if (data.version === 2 && Array.isArray(data.customBooks)) {
+      const existing = listCustomBooks();
+      const incoming = normalizeCustomBooks(data.customBooks);
+      const byId = new Map(existing.map(b => [b.id, b]));
+      for (const b of incoming) byId.set(b.id, b);
+      write('vocab_custom_books_v1', Array.from(byId.values()).slice(0, 50));
+    }
+    if (data.version === 2 && isRecord(data.wordEdits)) {
+      const mergedEdits = Object.assign(record(read('vocab_word_edits_v1', {})), record(data.wordEdits));
+      write('vocab_word_edits_v1', mergedEdits);
     }
     if (data.version === 2 && data.session) await callbacks.restoreSession?.(data.session);
     review = Object.assign(Object.create(null), review, importedReview);
@@ -580,5 +714,5 @@
       signal.removeEventListener('abort', cancel);
     }
   }
-  window.VocabWorkbench = {init,process,options,bookChanged,populateCatalog,renderMergeBookOptions,updateStats,validateWords,preflight,exportFile,key,reviewInfo,reviewWords,reviewSnapshot,toggleReview,excludeWord,applyCopyPreset,updateCopyPresetActive,createBackup,restoreBackup};
+  window.VocabWorkbench = {init,process,options,bookChanged,populateCatalog,renderMergeBookOptions,updateStats,validateWords,preflight,exportFile,key,reviewInfo,reviewWords,reviewSnapshot,toggleReview,excludeWord,unexcludeWord,listCustomBooks,getCustomBook,saveCustomBook,deleteCustomBook,getWordEdits,saveWordEdit,clearWordEdit,applyWordEdits,applyCopyPreset,updateCopyPresetActive,createBackup,restoreBackup};
 })();

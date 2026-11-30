@@ -10,6 +10,7 @@
 (async () => {
   const storageKeys = [
     'vocab_workbench_settings_v1', 'vocab_review_v1', 'vocab_presets_v1',
+    'vocab_custom_books_v1', 'vocab_word_edits_v1',
     'vocab_print_theme', 'vocab_print_fontsize', 'vocab_print_cardstyle', 'vocab_print_margin'
   ];
   const originalStorage = Object.fromEntries(storageKeys.map(key => [key, localStorage.getItem(key)]));
@@ -106,7 +107,9 @@
 
     const fakeFile = new File([JSON.stringify([{'单词':'mergedfixture', '释义(中文)':'合并测试'}])], 'merge.json');
     await $('mergeFileInput').onchange({target:{files:[fakeFile], value:'test'}});
-    check('本地 JSON 合并保留原词书并归并重复词', currentWords.some(word => word['单词'] === 'mergedfixture') && currentWords.some(word => /apple/i.test(word['单词'])) && currentWords.some(word => /the/i.test(word['单词'])));
+    const fakeCsvFile = new File(['单词,中文释义\ncsvmerged,CSV合并测试'], 'merge.csv');
+    await $('mergeFileInput').onchange({target:{files:[fakeCsvFile], value:'test'}});
+    check('本地 JSON 与 CSV 合并保留原词书并归并重复词', currentWords.some(word => word['单词'] === 'mergedfixture') && currentWords.some(word => word['单词'] === 'csvmerged') && currentWords.some(word => /apple/i.test(word['单词'])) && currentWords.some(word => /the/i.test(word['单词'])));
 
     const countBeforeInvalid = currentWords.length;
     const originalAlert = window.alert;
@@ -407,6 +410,22 @@
     VocabWorkbench.excludeWord('testexclusion');
     check('一键排除熟词追加到熟词列表并更新排除集',
       $('familiarWords').value.includes('testexclusion'));
+    VocabWorkbench.unexcludeWord('testexclusion');
+    check('撤销熟词排除同步移除熟词列表与排除状态',
+      !$('familiarWords').value.includes('testexclusion'));
+
+    const svgQr = VocabAdvanced.qrSvg(pronunciation, 'look up 二维码');
+    check('离线发音二维码生成纯本地SVG且拒绝危险协议',
+      svgQr.startsWith('<svg') && svgQr.includes('<path ') && !svgQr.includes('api.qrserver.com') &&
+      !VocabAdvanced.qrSvg('javascript:alert(1)') && !VocabAdvanced.qrSvg('data:text/html,bad'));
+
+    const parsedPlain = VocabAdvanced.parseWordImportText('1. abandon vt. 放弃\n2. look up\napple, banana');
+    const parsedCsv = VocabAdvanced.parseWordImportText('单词,中文释义,音标\nresilience,"韧性,恢复力",/rɪˈzɪliəns/', 'custom.csv');
+    const parsedTsv = VocabAdvanced.parseWordImportText('#separator:tab\nabandon\tv. 放弃\tto give up', 'anki.tsv');
+    check('多格式导入解析支持纯文本、行内释义、CSV与TSV',
+      parsedPlain.length === 4 && parsedPlain[0]['单词'] === 'abandon' && parsedPlain[0]['释义(中文)'].includes('放弃') &&
+      parsedCsv.length === 1 && parsedCsv[0]['单词'] === 'resilience' && parsedCsv[0]['释义(中文)'] === '韧性,恢复力' &&
+      parsedTsv.length === 1 && parsedTsv[0]['单词'] === 'abandon' && parsedTsv[0]['释义(英文)'] === 'to give up');
 
     VocabWorkbench.renderMergeBookOptions('词书A');
     const mergeOpts = Array.from($('mergeBookSelect').options);
@@ -421,8 +440,58 @@
     check('学习进度卡片提升至打印范围区第一屏',
       $('progressCard')?.closest('#scopeSection') !== null && Boolean($('pcBadge')));
 
-    check('预览工具栏包含排版溢出告警与一键优化按钮',
-      Boolean(doc.getElementById('previewOverflowAlert')) && Boolean(doc.getElementById('btnQuickLayoutFix')));
+    check('预览工具栏包含排版溢出告警、跳页器、紧凑答案卡与自定义导入入口',
+      Boolean(doc.getElementById('previewOverflowAlert')) &&
+      Boolean(doc.getElementById('btnQuickLayoutFix')) &&
+      Boolean(doc.getElementById('previewWindowPager')) &&
+      Boolean($('downloadCompactAnswerKey')) &&
+      Boolean($('downloadFlashcards')) &&
+      Boolean(doc.getElementById('customImportModal')) &&
+      Boolean(doc.getElementById('wordEditModal')) &&
+      Boolean(doc.getElementById('dictationBar')) &&
+      Boolean(doc.getElementById('appToast')));
+
+    const csvTpl = VocabAdvanced.buildImportTemplate('csv');
+    const jsonTpl = VocabAdvanced.buildImportTemplate('json');
+    const txtTpl = VocabAdvanced.buildImportTemplate('txt');
+    const aiPrompt = VocabAdvanced.buildAiWordlistPrompt('unit 1 vocabulary');
+    const parsedFromCsvTpl = VocabAdvanced.parseWordImportText(csvTpl.content, 'tpl.csv');
+    check('标准词表模板与AI提示词完备且可双向无损解析含词根例句',
+      csvTpl.content.startsWith('\ufeff') && parsedFromCsvTpl.length === 3 &&
+      Boolean(parsedFromCsvTpl[0]['例句']) && Boolean(parsedFromCsvTpl[0]['词根']) &&
+      VocabAdvanced.parseWordImportText(jsonTpl.content, 'tpl.json').length === 2 &&
+      VocabAdvanced.parseWordImportText(txtTpl.content, 'tpl.txt').length === 5 &&
+      aiPrompt.includes('释义(中文)') && aiPrompt.includes('unit 1 vocabulary'));
+
+    const articleExtracted = VocabAdvanced.extractWordsFromArticle(
+      'The researchers studied interdisciplinary approaches and were mitigating urban crises.',
+      {minLength: 5, excludeStopwords: true}
+    );
+    const extractedMap = new Map(articleExtracted.map(item => [item.word, item]));
+    check('英文文章提词自动剔除虚词并还原词根候选',
+      !extractedMap.has('the') && !extractedMap.has('were') &&
+      extractedMap.has('study') && extractedMap.has('interdisciplinary') && extractedMap.has('crisis') &&
+      articleExtracted.some(item => item.candidates.includes('mitigate')));
+
+    const fcSheets = VocabAdvanced.flashcardSheets([{'单词':'w1'},{'单词':'w2'},{'单词':'w3'}], 8);
+    check('双面闪卡背面左右列自动镜像翻转对齐',
+      fcSheets.length === 1 &&
+      fcSheets[0].frontRows[0][0]?.['单词'] === 'w1' && fcSheets[0].frontRows[0][1]?.['单词'] === 'w2' &&
+      fcSheets[0].backRows[0][0]?.['单词'] === 'w2' && fcSheets[0].backRows[0][1]?.['单词'] === 'w1' &&
+      fcSheets[0].frontRows[1][0]?.['单词'] === 'w3' && fcSheets[0].frontRows[1][1] === null &&
+      fcSheets[0].backRows[1][0] === null && fcSheets[0].backRows[1][1]?.['单词'] === 'w3');
+
+    const savedCustom = VocabWorkbench.saveCustomBook('考前自整理词表', [{'单词':'mitigate','释义(中文)':'缓和'}]);
+    VocabWorkbench.saveWordEdit(savedCustom.id, 'mitigate', {'释义(中文)':'vt. 减轻；缓和（重点）', '词根':'mitis'});
+    const editedList = VocabWorkbench.applyWordEdits(savedCustom.id, [{'单词':'mitigate','释义(中文)':'缓和'}]);
+    VocabWorkbench.clearWordEdit(savedCustom.id, 'mitigate');
+    const afterClearList = VocabWorkbench.applyWordEdits(savedCustom.id, [{'单词':'mitigate','释义(中文)':'缓和'}]);
+    VocabWorkbench.deleteCustomBook(savedCustom.id);
+    check('自定义词书库与单卡编辑覆写支持保存、应用、还原与删除',
+      savedCustom.id.startsWith('custom:') &&
+      editedList[0]['释义(中文)'] === 'vt. 减轻；缓和（重点）' && editedList[0]['词根'] === 'mitis' &&
+      afterClearList[0]['释义(中文)'] === '缓和' &&
+      !VocabWorkbench.getCustomBook(savedCustom.id));
   } catch (error) {
     failures++;
     lines.push('ERROR ' + error.stack);

@@ -6,6 +6,7 @@
   <title>A4 单词记忆本·字帖打印系统</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <style>
+    /* === PRINT_BASE_START === */
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
@@ -32,6 +33,7 @@
       height: 100vh;
       overflow: hidden;
     }
+    /* === PRINT_BASE_END === */
 
     /* Left Control Sidebar */
     .sidebar {
@@ -1188,7 +1190,9 @@
     .definition-behavior-note strong { flex:0 0 auto; color:#1d4ed8; font-size:10px; }
     .definition-quick-action { width:100%; border-color:#93c5fd !important; background:#fff !important; color:#1d4ed8 !important; font-weight:700 !important; }
     #batchBookSelect { min-height:112px; font-size:10.5px; }
-    .vocab-qr { width:9mm; height:9mm; object-fit:contain; border:1px solid #cbd5e1; padding:.4mm; background:#fff; border-radius:2px; }
+    /* === PRINT_CORE_STYLES_START === */
+    .vocab-qr-link { display:inline-flex; align-items:center; text-decoration:none; line-height:0; }
+    .vocab-qr { width:9mm; height:9mm; display:block; object-fit:contain; border:1px solid #cbd5e1; padding:.3mm; background:#fff; border-radius:2px; }
     .morphology-note { color:#475569; font-size:.88em; font-weight:500; margin-left:4px; }
     .a4-page.overflow-shrink .page-content-shell { font-size:92%; }
     .a4-page.overflow-shrink :is(.academic-word,.minimal-word,.split-word,.tb-word,.dict-word,.foldable-word,.grid-word,.compact-word,.word-text) { font-size:88% !important; }
@@ -3159,6 +3163,149 @@
     .a4-page.margin-center {
       padding: 8mm 12mm 7mm 12mm !important;
     }
+    .compact-answer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 10px;
+      flex: 1;
+      align-content: start;
+      margin: 2mm 0;
+    }
+    .compact-answer-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 7.8pt;
+      line-height: 1.32;
+      padding: 2px 4px;
+      border-bottom: 0.2mm dashed #e2e8f0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .compact-answer-idx {
+      color: #64748b;
+      font-size: 6.8pt;
+      flex-shrink: 0;
+      min-width: 18px;
+    }
+    .compact-answer-word {
+      font-weight: 700;
+      color: #0f172a;
+      flex-shrink: 0;
+      max-width: 44%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .compact-answer-zh {
+      color: #334155;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .a4-page.flashcard-sheet {
+      padding: 8mm 12mm 7mm 12mm !important;
+    }
+    .flashcard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      flex: 1;
+      border-top: 0.3mm dashed #94a3b8;
+      border-left: 0.3mm dashed #94a3b8;
+      margin: 2mm 0;
+      min-height: 0;
+    }
+    .flashcard-cell {
+      border-right: 0.3mm dashed #94a3b8;
+      border-bottom: 0.3mm dashed #94a3b8;
+      padding: 4.5mm 5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .flashcard-cell.flashcard-empty {
+      background: #fafafa;
+      color: #cbd5e1;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+    }
+    .flashcard-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7pt;
+      color: #64748b;
+    }
+    .flashcard-word {
+      font-size: 16pt;
+      font-weight: 800;
+      color: var(--theme-title-color, #0f172a);
+      text-align: center;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .flashcard-phonetic {
+      font-size: 8.5pt;
+      color: #475569;
+      text-align: center;
+      margin-top: 1.5mm;
+    }
+    .flashcard-example {
+      font-size: 7.5pt;
+      color: #334155;
+      font-style: italic;
+      text-align: center;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .flashcard-zh {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .flashcard-en {
+      font-size: 7.8pt;
+      color: #475569;
+      margin-top: 1.5mm;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .flashcard-morph {
+      font-size: 7.2pt;
+      color: #1d4ed8;
+      margin-top: 1mm;
+    }
+    .flashcard-write-line {
+      border-bottom: 0.25mm dashed #94a3b8;
+      height: 6mm;
+      display: flex;
+      align-items: flex-end;
+      font-size: 6.8pt;
+      color: #94a3b8;
+      padding-bottom: 0.5mm;
+    }
+    /* === PRINT_CORE_STYLES_END === */
 
     /* Scenario Presets */
     .scenario-presets-grid {
@@ -3369,6 +3516,217 @@
       background: #fef2f2;
     }
 
+    .btn-card-action.btn-speak:hover {
+      color: #2563eb;
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .btn-card-action.btn-edit:hover {
+      color: #059669;
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+    }
+
+    .import-workshop-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .import-tab-btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+    .import-tab-btn.active {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .format-spec-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .format-spec-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 6px 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .format-spec-card.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+    .format-spec-card strong {
+      font-size: 11px;
+      color: #0f172a;
+    }
+    .format-spec-card span {
+      font-size: 9.5px;
+      color: #64748b;
+    }
+    .format-guide-box {
+      background: #f8fafc;
+      border: 1px dashed #93c5fd;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .dropzone-active textarea {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+    }
+    .custom-book-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .dictation-bar {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      color: #f8fafc;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .dictation-bar select, .dictation-bar button {
+      font-size: 11.5px;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+    .dictation-bar select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+    .dictation-bar button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      cursor: pointer;
+    }
+    .dictation-bar button.primary {
+      background: #7c3aed;
+      border-color: #8b5cf6;
+      font-weight: 700;
+    }
+
+    .field-availability-hint {
+      font-size: 10px;
+      color: #64748b;
+      line-height: 1.35;
+      margin-top: 2px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+    }
+    .field-availability-hint.warn {
+      color: #b45309;
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .preview-pager-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+    .preview-pager-bar button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .preview-pager-bar button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .preview-pager-bar input {
+      width: 40px;
+      padding: 1px 3px;
+      font-size: 10.5px;
+      text-align: center;
+      border-radius: 3px;
+      border: 1px solid #64748b;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .app-toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 9999;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.32);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      max-width: min(420px, calc(100vw - 32px));
+      border: 1px solid #334155;
+    }
+    .app-toast.visible {
+      display: inline-flex;
+    }
+    .app-toast .toast-action-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .app-toast .toast-close-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
     .preview-overflow-alert {
       display: inline-flex;
       align-items: center;
@@ -3397,6 +3755,7 @@
     }
 
     /* Print media styling */
+    /* === PRINT_MEDIA_START === */
     @page {
       size: A4 portrait;
       margin: 0;
@@ -3448,6 +3807,7 @@
       }
       .booklet-half > .a4-page { transform:scale(.70707) !important; }
     }
+    /* === PRINT_MEDIA_END === */
   </style>
 </head>
 <body>
@@ -3506,14 +3866,19 @@
               <select id="bookSelect"></select>
             </div>
           </div>
+          <div id="myCustomBooksArea" hidden style="margin-top:4px;">
+            <label style="font-size:11.5px; color:#1d4ed8; font-weight:600;">我的自定义词书</label>
+            <div id="myCustomBooksList" class="recent-books"></div>
+          </div>
           <div id="recentBookArea" hidden>
             <label style="font-size:12px;">最近使用</label>
             <div id="recentBooks" class="recent-books"></div>
           </div>
           <button id="resumeLastBook" class="resume-action" type="button" hidden></button>
           <p id="bookLoadNotice" role="status" hidden style="font-size:11px;color:#92400e;line-height:1.5;"></p>
-          <div style="display:flex; justify-content:flex-end; margin-top:-3px;">
-            <button type="button" id="btnOpenFile" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:10.5px; text-decoration:underline;">导入本地 JSON</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:2px;">
+            <button type="button" id="btnOpenCustomImport" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; border-radius:5px; padding:4px 8px; cursor:pointer; font-size:10.5px; font-weight:700;">📋 自定义词表 / 格式模板工坊</button>
+            <button type="button" id="btnOpenFile" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:10.5px; text-decoration:underline;">快速导入文件</button>
           </div>
         </section>
 
@@ -4133,6 +4498,10 @@
             <input id="bookletMode" type="checkbox">
             <span>A4 横向双面拼版为 A5 对折小册子</span>
           </label>
+          <label class="checkbox-item" style="margin-top: 4px;">
+            <input id="flashcardMode" type="checkbox">
+            <span>✂️ A4 双面镜像裁剪闪卡（2×4 共8张/页，正反自动左右翻转对齐）</span>
+          </label>
 
           <details style="margin-top: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 8px; background: #fafafa;">
             <summary style="font-size: 11px; color: #475569; cursor: pointer; font-weight: 600;">打印机硬件偏移与校准参数</summary>
@@ -4205,9 +4574,10 @@
               <input id="showMorphology" type="checkbox">
               <span>显示词书提供的词根、词缀和同族词</span>
             </label>
+            <div id="morphologyFieldHint" class="field-availability-hint" hidden></div>
             <label class="checkbox-item">
               <input id="showPronunciationQr" type="checkbox">
-              <span>为单词生成发音/词典二维码</span>
+              <span>为单词生成离线发音/词典二维码</span>
             </label>
           </div>
 
@@ -4216,12 +4586,13 @@
             <div class="feature-field"><label for="className">班级 / 考期</label><input id="className" maxlength="40" placeholder="例如：考研一班"></div>
             <div class="feature-field wide"><label for="customHeader">自定义页眉内容</label><input id="customHeader" maxlength="120" placeholder="{book} · {student} · {date}"></div>
             <div class="feature-field wide"><label for="customFooter">自定义页脚内容</label><input id="customFooter" maxlength="120" placeholder="{class} · 第 {page}/{pages} 页"></div>
-            <div class="feature-field"><label for="exampleMode">例句呈现</label>
+            <div class="feature-field wide"><label for="exampleMode">例句呈现</label>
               <select id="exampleMode">
                 <option value="off">不显示例句</option>
                 <option value="show">显示完整原句</option>
                 <option value="cloze">目标词挖空练习</option>
               </select>
+              <div id="exampleFieldHint" class="field-availability-hint" hidden></div>
             </div>
             <div class="feature-field wide"><label for="qrProvider">二维码词典源</label>
               <select id="qrProvider">
@@ -4320,7 +4691,7 @@
               </div>
               <div class="feature-actions" style="margin-top: 4px;">
                 <button id="mergeRemote" type="button">合并到当前词书</button>
-                <button id="mergeLocal" type="button">合并本地 JSON</button>
+                <button id="mergeLocal" type="button">合并本地词表</button>
               </div>
             </div>
           </details>
@@ -4461,12 +4832,20 @@
         <span id="previewBookTitle">加载中...</span>
         <span style="color: #64748b;">|</span>
         <span id="previewPageIndicator">共 0 页</span>
+        <div id="previewWindowPager" class="preview-pager-bar" style="display: none;">
+          <button type="button" id="btnPrevPreviewWindow" title="上一组 12 页">◀</button>
+          <span id="previewWindowRangeText">1–12 页</span>
+          <button type="button" id="btnNextPreviewWindow" title="下一组 12 页">▶</button>
+          <input type="number" id="previewJumpPage" min="1" value="1" aria-label="跳转页码" title="输入内容页码跳转">
+          <button type="button" id="btnJumpPreviewPage">跳页</button>
+        </div>
         <div id="previewOverflowAlert" class="preview-overflow-alert" style="display: none;">
           <span class="overflow-icon">⚠️</span>
           <span id="previewOverflowMsg">排版空间紧张</span>
           <button type="button" id="btnQuickLayoutFix" class="btn-quick-fix">一键优化</button>
         </div>
-        <button id="btnScrollToWords" type="button" style="background:#0284c7; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:8px; font-weight:600;" title="点击直接滚动到单词卡片内容页">直达单词页 ↓</button>
+        <button id="btnOpenDictation" type="button" style="background:#7c3aed; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:6px; font-weight:600;" title="打开纸屏联动自动报词听写台">🎧 自动听写</button>
+        <button id="btnScrollToWords" type="button" style="background:#0284c7; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:4px; font-weight:600;" title="点击直接滚动到单词卡片内容页">直达单词页 ↓</button>
         <button id="btnScrollToCover" type="button" style="background:#64748b; color:#fff; border:none; padding:3px 10px; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:4px; font-weight:600;" title="点击滚动到封面">查看封面 ↑</button>
       </div>
       <div class="preview-zoom">
@@ -4476,6 +4855,43 @@
         <span id="zoomLevel" style="font-size: 12px; min-width: 42px; text-align: center;">75%</span>
         <button id="zoomIn" aria-label="放大预览">+</button>
         <button id="zoomReset" style="width: auto; padding: 0 8px; font-size: 11px;">100%</button>
+      </div>
+    </div>
+
+    <div id="dictationBar" class="dictation-bar no-print" hidden>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="color:#c4b5fd;">🎧 纸屏联动报词听写</strong>
+        <button type="button" id="btnDictationToggle" class="primary">▶ 开始播报</button>
+        <button type="button" id="btnDictationPrev" title="上一词">⏮</button>
+        <button type="button" id="btnDictationNext" title="下一词">⏭</button>
+        <button type="button" id="btnDictationStop" title="停止并重置">⏹</button>
+        <span id="dictationStatusText" style="color:#e2e8f0; font-size:11.5px;">就绪（配合打印好的默写纸边听边写）</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <select id="dictationAccent" aria-label="听写口音">
+          <option value="en-US">美式发音</option>
+          <option value="en-GB">英式发音</option>
+        </select>
+        <select id="dictationRepeats" aria-label="每词朗读遍数">
+          <option value="1">每词 1 遍</option>
+          <option value="2" selected>每词 2 遍</option>
+          <option value="3">每词 3 遍</option>
+        </select>
+        <select id="dictationInterval" aria-label="书写停顿间隔">
+          <option value="3">间隔 3 秒</option>
+          <option value="5" selected>间隔 5 秒</option>
+          <option value="8">间隔 8 秒</option>
+          <option value="12">间隔 12 秒</option>
+        </select>
+        <select id="dictationOrder" aria-label="播报顺序">
+          <option value="paper">按纸面顺序</option>
+          <option value="shuffle">随机抽查</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#cbd5e1; cursor:pointer;">
+          <input type="checkbox" id="dictationMaskWord" checked>
+          <span>遮挡屏幕原词</span>
+        </label>
+        <button type="button" id="btnDictationClose" title="收起听写台">&times;</button>
       </div>
     </div>
 
@@ -4681,7 +5097,17 @@
             <div class="workbench-panel">
               <label for="exportEdition">导出版本（适用于以上全部下载方式）</label>
               <select id="exportEdition"><option value="current">按当前模板导出</option><option value="exercise">练习版（隐藏拼写）</option><option value="answer">答案版（显示单词及释义）</option></select>
-              <button id="downloadPracticePair" type="button">下载练习版＋答案版 PDF（ZIP）</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button id="downloadPracticePair" type="button" style="flex:1;">下载练习版＋答案版 PDF（ZIP）</button>
+                <button id="downloadCompactAnswerKey" type="button" style="flex:1; background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8; font-weight:600;">下载紧凑省纸答案卡（单页多栏）</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button id="downloadFlashcards" type="button" style="width:100%; background:#faf5ff; border:1px solid #d8b4fe; color:#6d28d9; font-weight:600;">✂️ 下载 A4 双面镜像裁剪闪卡（2×4 共8张/页 · 正反严丝合缝）</button>
+              </div>
+              <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:#475569; margin-top:5px; cursor:pointer;">
+                <input type="checkbox" id="compactPairAnswer">
+                <span>打包“练习版＋答案版”时，答案版改用紧凑多栏省纸答案卡（75词/页）</span>
+              </label>
             </div>
           </div>
         </details>
@@ -4709,7 +5135,142 @@
     </div>
   </div>
 
-  <input type="file" id="localFileInput" accept=".json" style="display:none;">
+  <input type="file" id="localFileInput" accept=".json,.csv,.tsv,.txt" style="display:none;">
+  <div class="modal-backdrop no-print" id="customImportModal" role="dialog" aria-modal="true" aria-labelledby="customImportModalTitle" style="display: none;">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header" style="background: #eff6ff; border-bottom: 1px solid #bfdbfe;">
+        <h3 id="customImportModalTitle" style="color: #1e40af; font-size: 15px;">自定义词表与格式模板工坊</h3>
+        <button type="button" class="modal-close" id="btnCloseCustomImport" aria-label="关闭导入窗口">&times;</button>
+      </div>
+      <div class="modal-body" id="customImportDropZone" style="gap: 10px;">
+        <div class="import-workshop-tabs" role="tablist">
+          <button type="button" class="import-tab-btn active" data-import-tab="format" id="tabBtnImportFormat">📋 标准格式导入与模板</button>
+          <button type="button" class="import-tab-btn" data-import-tab="article" id="tabBtnImportArticle">📄 英文文章提取生词</button>
+          <button type="button" class="import-tab-btn" data-import-tab="library" id="tabBtnImportLibrary">📚 我的自定义词书 <span id="customBookTabBadge">(0)</span></button>
+        </div>
+
+        <!-- 面板 1：标准格式导入与空白模板下载 -->
+        <div id="importPanelFormat" style="display:flex; flex-direction:column; gap:9px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+              <span style="font-size:11.5px; font-weight:700; color:#334155;">1. 选择或查看支持的 4 种标准词表格式（点击切换说明）：</span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" id="btnDownloadCsvTpl" style="padding:3px 7px; font-size:10.5px; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:4px; cursor:pointer; font-weight:600;">⬇ Excel(CSV)模板</button>
+                <button type="button" id="btnDownloadJsonTpl" style="padding:3px 7px; font-size:10.5px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:4px; cursor:pointer; font-weight:600;">⬇ JSON模板</button>
+                <button type="button" id="btnDownloadTxtTpl" style="padding:3px 7px; font-size:10.5px; background:#f8fafc; color:#334155; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer;">⬇ TXT模板</button>
+                <button type="button" id="btnCopyAiPrompt" style="padding:3px 7px; font-size:10.5px; background:#faf5ff; color:#6d28d9; border:1px solid #d8b4fe; border-radius:4px; cursor:pointer; font-weight:600;">🤖 复制 AI 制表指令</button>
+              </div>
+            </div>
+            <div class="format-spec-cards">
+              <button type="button" class="format-spec-card active" data-fmt="inline"><strong>① 行内快捷格式</strong><span>单词 + 词性中文释义</span></button>
+              <button type="button" class="format-spec-card" data-fmt="plain"><strong>② 极简纯词表</strong><span>每行一词·自动配释义</span></button>
+              <button type="button" class="format-spec-card" data-fmt="csv"><strong>③ Excel / CSV</strong><span>多列完整含例句词根</span></button>
+              <button type="button" class="format-spec-card" data-fmt="json"><strong>④ 标准 JSON</strong><span>结构化全字段词库</span></button>
+            </div>
+            <div class="format-guide-box" style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div id="formatGuideText">格式规范：每行写 <code>英文单词 空格 中文释义</code>（如 <code>resilience n. 韧性；恢复力</code>），系统保留你的重点释义并自动补齐音标与英释。</div>
+              <button type="button" id="btnFillFormatSample" style="white-space:nowrap; padding:4px 9px; font-size:11px; background:#2563eb; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:600;">填入示例预览</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label for="customImportTitle" style="font-size:12px; font-weight:600; color:#334155;">词书名称：</label>
+            <input type="text" id="customImportTitle" value="自定义生词本" maxlength="60" style="flex:1; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px;">
+            <button type="button" id="btnImportPickFile" style="padding:6px 10px; font-size:11.5px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:5px; cursor:pointer;">📂 选择或拖入 TXT/CSV/TSV/JSON</button>
+          </div>
+
+          <div>
+            <textarea id="customImportText" rows="7" placeholder="可直接粘贴词表，或将本地 .txt / .csv / .tsv / .json 文件拖拽到此窗口内…&#10;&#10;示例：&#10;resilience n. 韧性；恢复力&#10;interdisciplinary&#10;look up" style="width:100%; font-size:12px; line-height:1.5; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;"></textarea>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#1e40af; background:#f0f9ff; border:1px solid #bae6fd; padding:6px 10px; border-radius:6px; cursor:pointer;">
+              <input type="checkbox" id="customImportAutoLookup" checked>
+              <span>自动从内置 8.1 万词库补全缺失的英/美音标与中英文释义</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:6px 10px; border-radius:6px; cursor:pointer;">
+              <input type="checkbox" id="customImportSaveBook" checked>
+              <span>同时保存到「我的自定义词书」，下次打开直接选用无需重新导入</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 面板 2：粘贴英文文章一键提取生词 -->
+        <div id="importPanelArticle" style="display:none; flex-direction:column; gap:9px;">
+          <div style="font-size:11.5px; color:#475569; line-height:1.5; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
+            直接粘贴考研阅读、四六级真题或英文外刊段落，系统会自动分词去重、智能还原词根原形（如 <code>studies → study</code>、<code>mitigating → mitigate</code>）、过滤基础虚词，并从 8.1 万词库配齐音标与双语释义。
+          </div>
+          <textarea id="articleInputText" rows="7" placeholder="在此粘贴整篇英文阅读理解、真题文章或外刊段落…" style="width:100%; font-size:12px; line-height:1.5; padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:12px;">
+            <label style="display:flex; align-items:center; gap:5px;">
+              <span>最少字母数：</span>
+              <input type="number" id="articleMinLetters" value="5" min="2" max="15" style="width:56px; padding:3px 5px; text-align:center;">
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="articleFilterStopwords" checked>
+              <span>自动剔除高频基础熟词（the / have / make 等）</span>
+            </label>
+            <button type="button" id="btnExtractToEditor" style="margin-left:auto; padding:6px 12px; font-size:11.5px; background:#2563eb; color:#fff; border:none; border-radius:5px; cursor:pointer; font-weight:600;">🔍 提取生词到导入框（可预览微调）</button>
+            <button type="button" id="btnExtractAndApply" style="padding:6px 12px; font-size:11.5px; background:#059669; color:#fff; border:none; border-radius:5px; cursor:pointer; font-weight:700;">⚡ 提取并直接生成字帖</button>
+          </div>
+        </div>
+
+        <!-- 面板 3：我的本地自定义词书库 -->
+        <div id="importPanelLibrary" style="display:none; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;">
+          <div id="savedCustomBooksContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div id="customImportStatus" role="status" style="font-size:11.5px; color:#475569; min-height:18px;">选择格式查看规范，粘贴词表或拖入文件后点击下方按钮即可排版抄写。</div>
+      </div>
+      <div class="modal-footer" id="customImportFooter" style="justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="link-btn" id="btnCancelCustomImport">关闭</button>
+        <div style="display:flex; gap:8px;" id="customImportActionBtns">
+          <button type="button" id="btnMergeCustomImport" class="btn-action-outline" style="padding:6px 12px;">合并到当前词书</button>
+          <button type="button" id="btnConfirmCustomImport" class="btn-action-emerald" style="padding:6px 14px;">生成记忆本并排版</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单卡词条所见即所得微调弹窗 -->
+  <div class="modal-backdrop no-print" id="wordEditModal" role="dialog" aria-modal="true" aria-labelledby="wordEditModalTitle" style="display: none;">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0;">
+        <h3 id="wordEditModalTitle" style="color: #065f46; font-size: 15px;">编辑卡片词条内容</h3>
+        <button type="button" class="modal-close" id="btnCloseWordEdit" aria-label="关闭词条编辑">&times;</button>
+      </div>
+      <div class="modal-body" style="gap: 8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; padding:6px 10px; border-radius:5px; border:1px solid #e2e8f0;">
+          <strong id="editWordHeadword" style="font-size:15px; color:#0f172a;">word</strong>
+          <span style="font-size:11px; color:#64748b;">修改立即同步到当前排版与打印输出</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div><label for="editWordUs" style="font-size:11px; color:#475569;">美式音标</label><input id="editWordUs" type="text" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+          <div><label for="editWordUk" style="font-size:11px; color:#475569;">英式音标</label><input id="editWordUk" type="text" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+        </div>
+        <div><label for="editWordZh" style="font-size:11px; color:#475569;">中文释义（重点义项 / 熟词僻义）</label><input id="editWordZh" type="text" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+        <div><label for="editWordEn" style="font-size:11px; color:#475569;">英文释义</label><input id="editWordEn" type="text" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+        <div><label for="editWordExample" style="font-size:11px; color:#475569;">真题例句 / 课堂笔记（开启“例句呈现”时显示）</label><input id="editWordExample" type="text" placeholder="例如：She showed great resilience under pressure." style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div><label for="editWordRoot" style="font-size:11px; color:#475569;">词根</label><input id="editWordRoot" type="text" placeholder="如 salire" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+          <div><label for="editWordAffix" style="font-size:11px; color:#475569;">词缀</label><input id="editWordAffix" type="text" placeholder="如 re- + -ence" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+          <div><label for="editWordFamily" style="font-size:11px; color:#475569;">同族词</label><input id="editWordFamily" type="text" placeholder="如 resilient" style="width:100%; padding:5px 7px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="link-btn text-danger" id="btnResetWordEdit">恢复原词默认</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="link-btn" id="btnCancelWordEdit">取消</button>
+          <button type="button" class="btn-action-emerald" id="btnSaveWordEdit" style="padding:6px 14px;">保存并更新排版</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="appToast" class="app-toast no-print" role="status" aria-live="polite">
+    <span id="appToastMessage"></span>
+    <button type="button" id="appToastAction" class="toast-action-btn" hidden></button>
+    <button type="button" id="appToastClose" class="toast-close-btn" aria-label="关闭提示">&times;</button>
+  </div>
   <dialog id="wordManager" class="word-manager">
     <div class="word-manager-toolbar"><h3>自选单词与错词</h3><button id="closeWordManager" type="button">完成</button></div>
     <input id="wordSearch" type="search" aria-label="搜索单词与释义" placeholder="搜索单词或中文释义">
@@ -4723,10 +5284,10 @@
     <p id="confirmDialogMessage"></p>
     <div class="confirm-dialog-actions"><button id="confirmDialogCancel" type="button">取消</button><button id="confirmDialogOk" class="primary" type="button">确定</button></div>
   </dialog>
-  <input id="mergeFileInput" type="file" accept=".json" multiple hidden>
+  <input id="mergeFileInput" type="file" accept=".json,.csv,.tsv,.txt" multiple hidden>
   <input id="learningFileInput" type="file" accept=".json" hidden>
-  <script src="advanced_features.js?v=20261018-2"></script>
-  <script src="workbench.js?v=20261018-2"></script>
+  <script src="advanced_features.js?v=20261018-3"></script>
+  <script src="workbench.js?v=20261018-3"></script>
   <script src="catalog.js?v=20261017"></script>
   <script>
     let catalog = {};
@@ -4744,6 +5305,7 @@
     let zoom = 0.75;
     let wordsPerPage = 10;
     let showAllPreviewPages = false;
+    let previewPageOffset = 0;
 
     // Debounce helper to prevent UI lag on rapid input
     function debounce(func, wait = 150) {
@@ -4795,7 +5357,6 @@
     const clozeSubGroup = document.getElementById('clozeSubGroup');
     const localFileInput = document.getElementById('localFileInput');
     const btnOpenFile = document.getElementById('btnOpenFile');
-    const wordsPerPageRange = document.getElementById('wordsPerPageRange');
     const wordsPerPageInput = document.getElementById('wordsPerPageInput');
     const wppBadge = document.getElementById('wppBadge');
 
@@ -4839,7 +5400,6 @@
     function setWordsPerPage(val, refreshPreview = true, scrollToContent = true) {
       val = Math.max(4, Math.min(16, parseInt(val) || 10));
       wordsPerPage = val;
-      if (wordsPerPageRange) wordsPerPageRange.value = val;
       wordsPerPageInput.value = val;
       wppBadge.textContent = `${val} 词/页`;
       try { localStorage.setItem('vocab_print_words_per_page', String(val)); } catch (e) {}
@@ -4863,10 +5423,6 @@
       setWordsPerPage(value, true, true);
     };
 
-    if (wordsPerPageRange) {
-      wordsPerPageRange.addEventListener('input', event => applyWppValue(event.target.value));
-      wordsPerPageRange.addEventListener('change', event => applyWppValue(event.target.value));
-    }
     wordsPerPageInput.addEventListener('input', event => {
       const value = Number(event.target.value);
       // 用户输入两位数时会短暂出现 1、2、3；先允许继续输入，不要立刻改写成 4。
@@ -4886,9 +5442,6 @@
 
     const btnScrollToCover = document.getElementById('btnScrollToCover');
     if (btnScrollToCover) btnScrollToCover.onclick = scrollToCoverPage;
-
-    const btnPreviewWordsDirect = document.getElementById('btnPreviewWordsDirect');
-    if (btnPreviewWordsDirect) btnPreviewWordsDirect.onclick = scrollToFirstWordPage;
 
     // Preview frames occupy the scaled size; paper dimensions remain unchanged for printing.
     const zoomLevel = document.getElementById('zoomLevel');
@@ -4931,6 +5484,7 @@
       document.getElementById('mobilePreview').setAttribute('aria-pressed', String(preview));
       if (preview) {
         fitPreview = true;
+        updatePreviewZoom();
         requestAnimationFrame(() => { updatePreviewZoom(); scrollToFirstWordPage(); });
       }
     }
@@ -4956,6 +5510,159 @@
       return Math.max(1, Math.min(1000, parseInt(document.getElementById('dayWordCount').value) || 30));
     }
 
+    async function enrichWordsWithLookup(words) {
+      const list = Array.from(words || []);
+      const needLookup = [];
+      for (const item of list) {
+        const w = String(item?.['单词'] || '').trim();
+        if (!w) continue;
+        const missingDef = !String(item['释义(中文)'] || '').trim() && !String(item['释义(英文)'] || '').trim();
+        const missingPhon = !String(item['美音'] || '').trim() && !String(item['英音'] || '').trim();
+        if (missingDef || missingPhon) {
+          needLookup.push(w);
+          if (Array.isArray(item._candidates)) needLookup.push(...item._candidates);
+        }
+      }
+      if (!needLookup.length) return {words: list.map(({_candidates, ...rest}) => rest), matchedCount: 0};
+      try {
+        const res = await fetch('/api/lookup', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({words: Array.from(new Set(needLookup)).slice(0, 5000)})
+        });
+        if (!res.ok) return {words: list.map(({_candidates, ...rest}) => rest), matchedCount: 0};
+        const data = await res.json();
+        const matches = data?.matches || {};
+        let matchedCount = 0;
+        const enriched = list.map(rawItem => {
+          const {_candidates, ...item} = rawItem;
+          const tries = [String(item['单词'] || ''), ...(Array.isArray(_candidates) ? _candidates : [])]
+            .map(s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' '))
+            .filter(Boolean);
+          let hit = null;
+          for (const cand of tries) {
+            if (matches[cand]) { hit = matches[cand]; break; }
+          }
+          if (!hit) return item;
+          matchedCount++;
+          return {
+            ...item,
+            '单词': Array.isArray(_candidates) && hit['单词'] ? hit['单词'] : item['单词'],
+            '美音': item['美音'] || hit['美音'] || '',
+            '英音': item['英音'] || hit['英音'] || '',
+            '释义(中文)': item['释义(中文)'] || hit['释义(中文)'] || '',
+            '释义(英文)': item['释义(英文)'] || hit['释义(英文)'] || ''
+          };
+        });
+        return {words: enriched, matchedCount};
+      } catch {
+        return {words: list.map(({_candidates, ...rest}) => rest), matchedCount: 0};
+      }
+    }
+
+    function applyImportedWordList(words, bookName, skipped = 0, sourceOverride = '') {
+      const sourceId = sourceOverride || customBookIdentity(words, bookName);
+      currentBookSource = sourceId;
+      currentBookWords = VocabWorkbench.applyWordEdits(sourceId, words);
+      VocabWorkbench.bookChanged();
+      shuffledOrderCache = null;
+      previewPageOffset = 0;
+      const baseWords = getProcessedBookWords();
+      bookWordCount.textContent = `${baseWords.length} 词`;
+      previewBookTitle.textContent = bookName;
+      showBookLoadNotice(skipped);
+      rangeStart.value = 1;
+      rangeEnd.value = Math.min(40, Math.max(1, baseWords.length));
+      rangeEnd.max = Math.max(1, baseWords.length);
+      updateBookFieldHints();
+      updateDaySelect();
+      updateBatchSummary();
+      updateAllScopeSummary();
+      renderProgressCard();
+      renderPages();
+      saveCurrentSession();
+      pageCountStatus.textContent = `已加载自定义词书: ${bookName} (${baseWords.length} 词)`;
+    }
+
+    function openSavedCustomBook(customId) {
+      const book = VocabWorkbench.getCustomBook?.(customId);
+      if (!book) return false;
+      bookRequestId++;
+      applyImportedWordList(book.words, book.name, 0, book.id);
+      renderMyCustomBooks();
+      return true;
+    }
+
+    function renderMyCustomBooks() {
+      const books = VocabWorkbench.listCustomBooks?.() || [];
+      const badge = document.getElementById('customBookTabBadge');
+      if (badge) badge.textContent = `(${books.length})`;
+      const sidebarArea = document.getElementById('myCustomBooksArea');
+      const sidebarList = document.getElementById('myCustomBooksList');
+      if (sidebarArea && sidebarList) {
+        sidebarList.replaceChildren();
+        books.slice(0, 6).forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `${b.name} (${b.count})`;
+          btn.title = `切换至自定义词书：${b.name}`;
+          if (currentBookSource === b.id) {
+            btn.style.borderColor = '#2563eb';
+            btn.style.background = '#dbeafe';
+            btn.style.color = '#1e40af';
+            btn.style.fontWeight = '700';
+          }
+          btn.onclick = () => openSavedCustomBook(b.id);
+          sidebarList.appendChild(btn);
+        });
+        sidebarArea.hidden = books.length === 0;
+      }
+      const container = document.getElementById('savedCustomBooksContainer');
+      if (container) {
+        if (!books.length) {
+          container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding:24px 0; font-size:12px;">暂未保存自定义词书。在“标准格式导入”或“英文文章提取生词”中勾选保存，即可在此随时管理与复用。</p>';
+        } else {
+          container.innerHTML = books.map(b => `
+            <div class="custom-book-row">
+              <div style="min-width:0; flex:1;">
+                <strong style="font-size:12.5px; color:#0f172a;">${escapeHtml(b.name)}</strong>
+                <span class="badge" style="margin-left:6px;">${b.count} 词</span>
+                <div style="font-size:10.5px; color:#64748b; margin-top:2px;">保存时间：${escapeHtml((b.updatedAt || '').slice(0, 16).replace('T', ' '))}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button type="button" data-cb-open="${escapeHtml(b.id)}" class="btn-action-emerald" style="padding:4px 10px; font-size:11px;">打开排版</button>
+                <button type="button" data-cb-csv="${escapeHtml(b.id)}" style="padding:4px 8px; font-size:11px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; cursor:pointer;">导出CSV</button>
+                <button type="button" data-cb-json="${escapeHtml(b.id)}" style="padding:4px 8px; font-size:11px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; cursor:pointer;">导出JSON</button>
+                <button type="button" data-cb-del="${escapeHtml(b.id)}" class="link-btn text-danger" style="font-size:11px;">删除</button>
+              </div>
+            </div>
+          `).join('');
+          container.querySelectorAll('[data-cb-open]').forEach(btn => {
+            btn.onclick = () => { openSavedCustomBook(btn.dataset.cbOpen); closeCustomImportModal(); showToast('已切换到自定义词书'); };
+          });
+          container.querySelectorAll('[data-cb-csv]').forEach(btn => {
+            btn.onclick = () => {
+              const b = VocabWorkbench.getCustomBook(btn.dataset.cbCsv);
+              if (b) saveGeneratedBlob(new Blob([VocabAdvanced.toCsv(b.words)], {type:'text/csv;charset=utf-8'}), `${safeExportName(b.name)}.csv`);
+            };
+          });
+          container.querySelectorAll('[data-cb-json]').forEach(btn => {
+            btn.onclick = () => {
+              const b = VocabWorkbench.getCustomBook(btn.dataset.cbJson);
+              if (b) saveGeneratedBlob(new Blob([JSON.stringify(b.words, null, 2)], {type:'application/json;charset=utf-8'}), `${safeExportName(b.name)}.json`);
+            };
+          });
+          container.querySelectorAll('[data-cb-del]').forEach(btn => {
+            btn.onclick = () => {
+              VocabWorkbench.deleteCustomBook(btn.dataset.cbDel);
+              renderMyCustomBooks();
+              showToast('已删除自定义词书');
+            };
+          });
+        }
+      }
+    }
+
     // Local file picker
     if (btnOpenFile) {
       btnOpenFile.onclick = () => localFileInput.click();
@@ -4966,28 +5673,30 @@
       if (!file) return;
       const requestId = ++bookRequestId;
       const reader = new FileReader();
-      reader.onload = (evt) => {
+      reader.onload = async (evt) => {
         if (requestId !== bookRequestId) return;
         try {
-          currentBookWords = readBookWords(JSON.parse(evt.target.result));
-          VocabWorkbench.bookChanged();
-          shuffledOrderCache = null;
-          const baseWords = getProcessedBookWords();
-          bookWordCount.textContent = `${baseWords.length} 词`;
-          const bookName = file.name.replace(/\.json$/i, '');
-          currentBookSource = customBookIdentity(currentBookWords, bookName);
-          previewBookTitle.textContent = bookName;
-          rangeStart.value = 1;
-          rangeEnd.value = Math.min(40, baseWords.length);
-          rangeEnd.max = baseWords.length;
-          updateDaySelect();
-          updateBatchSummary();
-          updateAllScopeSummary();
-          renderProgressCard();
-          renderPages();
-          pageCountStatus.textContent = `已加载本地词书: ${bookName}`;
+          const rawText = String(evt.target.result || '');
+          const isJson = /\.json$/i.test(file.name) || rawText.trim().startsWith('[') || rawText.trim().startsWith('{');
+          let skipped = 0;
+          let parsedWords;
+          if (isJson) {
+            const rawJson = JSON.parse(rawText);
+            const normalizedJson = Array.isArray(rawJson) && rawJson.every(x => typeof x === 'string')
+              ? rawJson.map(w => ({'单词': w}))
+              : rawJson;
+            parsedWords = VocabWorkbench.validateWords(normalizedJson, count => { skipped = count; });
+          } else {
+            const rawList = VocabAdvanced.parseWordImportText(rawText, file.name);
+            parsedWords = VocabWorkbench.validateWords(rawList, count => { skipped = count; });
+          }
+          const {words: enriched, matchedCount} = await enrichWordsWithLookup(parsedWords);
+          if (requestId !== bookRequestId) return;
+          const bookName = file.name.replace(/\.(json|csv|tsv|txt)$/i, '') || '本地词表';
+          applyImportedWordList(enriched, bookName, skipped);
+          if (matchedCount > 0) showToast(`已导入《${bookName}》，自动补全 ${matchedCount} 词音标与释义`);
         } catch (err) {
-          alert('解析 JSON 失败: ' + err.message);
+          alert('解析词表失败: ' + err.message);
         } finally {
           localFileInput.value = '';
         }
@@ -5035,8 +5744,9 @@
       renderRecentBooks();
     }
     function saveCurrentSession() {
-      // Local files are included in an explicit backup rather than duplicated in browser storage.
-      if (!findCatalogBook(currentBookSource)) return;
+      // Local transient files are included in an explicit backup; catalog books and saved custom books are remembered by ID.
+      const isSavedCustom = String(currentBookSource || '').startsWith('custom:') && Boolean(VocabWorkbench.getCustomBook?.(currentBookSource));
+      if (!findCatalogBook(currentBookSource) && !isSavedCustom) return;
       const session = {
         bookPath:currentBookSource, shuffleSeed,
         scope: {
@@ -5089,14 +5799,21 @@
 
         let previous = null;
         try { previous = JSON.parse(localStorage.getItem('vocab_last_book_v1') || 'null'); } catch {}
+        const lastCustom = String(previous?.bookPath || '').startsWith('custom:') ? VocabWorkbench.getCustomBook?.(previous.bookPath) : null;
         const lastBook = findCatalogBook(previous?.bookPath);
-        if (lastBook) {
+        if (lastCustom) {
+          if (Number.isSafeInteger(previous.shuffleSeed)) shuffleSeed = previous.shuffleSeed;
+          onCategoryChange(false);
+          openSavedCustomBook(lastCustom.id);
+          restoreSessionScope(previous.scope);
+        } else if (lastBook) {
           if (Number.isSafeInteger(previous.shuffleSeed)) shuffleSeed = previous.shuffleSeed;
           categorySelect.value = lastBook.category;
           onCategoryChange(false); bookSelect.value = lastBook.path;
           if (await onBookChange()) restoreSessionScope(previous.scope);
         } else onCategoryChange();
         renderRecentBooks();
+        renderMyCustomBooks();
       } else {
         pageCountStatus.textContent = '请打开服务或点击上方打开本地 JSON 文件';
       }
@@ -5130,19 +5847,22 @@
         if (!res.ok) throw new Error('词书读取失败');
         const data = await res.json();
         if (requestId !== bookRequestId) return false;
-        currentBookWords = readBookWords(data);
+        currentBookWords = VocabWorkbench.applyWordEdits(path, readBookWords(data));
         currentBookSource = path;
         VocabWorkbench.bookChanged();
+        renderMyCustomBooks();
         const bookName = bookSelect.options[bookSelect.selectedIndex]?.text.split(' (')[0] || '';
         previewBookTitle.textContent = bookName;
         
         shuffledOrderCache = null;
+        previewPageOffset = 0;
         const baseWords = getProcessedBookWords();
         bookWordCount.textContent = `${baseWords.length} 词`;
         rangeStart.value = 1;
         rangeEnd.value = Math.min(40, baseWords.length);
         rangeEnd.max = baseWords.length;
 
+        updateBookFieldHints();
         updateDaySelect();
         updateBatchSummary();
         updateAllScopeSummary();
@@ -5837,8 +6557,8 @@
         }
         if (config.showPronunciationQr && !hideSpelling) {
           const audioUrl = VocabAdvanced.pronunciationUrl(w['单词'], config.qrProvider);
-          const qrUrl = VocabAdvanced.qrImageUrl(audioUrl, 72);
-          if (qrUrl) ebTrackHtml += `<a href="${escapeHtml(audioUrl)}" title="扫码查看 ${escapeHtml(w['单词'])} 的词典与发音"><img class="vocab-qr" src="${escapeHtml(qrUrl)}" alt="${escapeHtml(w['单词'])} 发音二维码"></a>`;
+          const qrMarkup = VocabAdvanced.qrSvg(audioUrl, `${w['单词']} 发音二维码`);
+          if (qrMarkup) ebTrackHtml += `<a class="vocab-qr-link" href="${escapeHtml(audioUrl)}" target="_blank" rel="noopener" title="扫码查看 ${escapeHtml(w['单词'])} 的词典与发音">${qrMarkup}</a>`;
         }
 
         let tagText = '';
@@ -5858,8 +6578,12 @@
         const reviewMeta = VocabWorkbench.reviewInfo(w);
         const isStarred = Boolean(reviewMeta);
         const rawVocab = String(w['单词'] || '');
+        const speakBtnHtml = hideSpelling ? '' : `<button type="button" class="btn-card-action btn-speak" data-action="speak-word" data-k="${escapeHtml(rawVocab)}" title="朗读单词发音">🔊</button>`;
+        const editBtnHtml = hideSpelling ? '' : `<button type="button" class="btn-card-action btn-edit" data-action="edit-word" data-k="${escapeHtml(rawVocab)}" title="编辑该词释义/音标/例句">✎</button>`;
         const cardActionHtml = `
           <div class="card-screen-actions no-print">
+            ${speakBtnHtml}
+            ${editBtnHtml}
             <button type="button" class="btn-card-action btn-star ${isStarred ? 'starred' : ''}" data-action="toggle-star" data-k="${escapeHtml(rawVocab)}" title="${isStarred ? '移出错词本' : '加入错词本'}">${isStarred ? '★' : '☆'}</button>
             <button type="button" class="btn-card-action btn-exclude" data-action="exclude-word" data-k="${escapeHtml(rawVocab)}" title="排除此熟词">✕</button>
           </div>
@@ -6472,7 +7196,113 @@
       return groups;
     }
 
+    function buildFlashcardPagesHtml(words, config, maxPhysicalPages = Infinity) {
+      const sheets = VocabAdvanced.flashcardSheets(words, 8);
+      const totalSheets = sheets.length;
+      const pages = [];
+      for (const sheet of sheets) {
+        if (pages.length >= maxPhysicalPages) break;
+        const frontCells = sheet.frontRows.flatMap(row => row.map(w => {
+          if (!w) return '<div class="flashcard-cell flashcard-empty">空白裁剪位</div>';
+          const phon = config.phoneticType === 'uk' ? (w['英音'] || w['美音'] || '') : config.phoneticType === 'us' ? (w['美音'] || w['英音'] || '') : [w['美音'] && `美 ${w['美音']}`, w['英音'] && `英 ${w['英音']}`].filter(Boolean).join(' · ');
+          const ex = String(w['例句'] || w['英文例句'] || w.example || '').trim();
+          const reviewMeta = VocabWorkbench.reviewInfo(w);
+          const isStarred = Boolean(reviewMeta);
+          const rawVocab = String(w['单词'] || '');
+          return `<div class="flashcard-cell flashcard-front">
+            <div class="card-screen-actions no-print">
+              <button type="button" class="btn-card-action btn-speak" data-action="speak-word" data-k="${escapeHtml(rawVocab)}" title="朗读单词发音">🔊</button>
+              <button type="button" class="btn-card-action btn-edit" data-action="edit-word" data-k="${escapeHtml(rawVocab)}" title="编辑该词释义/音标/例句">✎</button>
+              <button type="button" class="btn-card-action btn-star ${isStarred ? 'starred' : ''}" data-action="toggle-star" data-k="${escapeHtml(rawVocab)}" title="${isStarred ? '移出错词本' : '加入错词本'}">${isStarred ? '★' : '☆'}</button>
+            </div>
+            <div class="flashcard-meta"><span>#${w._index || ''} · 正面</span><span>[ &nbsp; ] 记牢 &nbsp; [ &nbsp; ] 再背</span></div>
+            <div style="margin:auto 0;">
+              <div class="flashcard-word">${escapeHtml(w['单词'])}</div>
+              ${phon ? `<div class="flashcard-phonetic">${escapeHtml(phon)}</div>` : ''}
+            </div>
+            <div class="flashcard-example">${ex ? escapeHtml(ex) : '&nbsp;'}</div>
+          </div>`;
+        })).join('');
+        pages.push(`<div class="a4-page flashcard-sheet theme-${config.paperTheme || 'blue'} ${config.printInkSaver ? 'ink-saver' : ''}" data-flashcard-side="front">
+          <div class="page-content-shell">
+            <div class="page-header">
+              <div class="header-title-block">
+                <span class="header-book-title">✂️ ${escapeHtml(config.selectedBookName)} · 双面闪卡（第 ${sheet.sheet}/${totalSheets} 张 · 正面）</span>
+                <span class="header-sub-tag">沿虚线裁剪 · 请用“双面长边翻页”100%打印</span>
+              </div>
+              <div class="header-meta-line">正面：单词与音标</div>
+            </div>
+            <div class="flashcard-grid">${frontCells}</div>
+            <div class="page-footer">
+              <span>✂️ 2×4 便携闪卡 · 正面（共 ${sheet.count} 张有效卡）</span>
+              <span>第 ${pages.length + 1} / ${totalSheets * 2} 面</span>
+            </div>
+          </div>
+        </div>`);
+
+        if (pages.length >= maxPhysicalPages) break;
+        const backCells = sheet.backRows.flatMap(row => row.map(w => {
+          if (!w) return '<div class="flashcard-cell flashcard-empty">背面空白位（镜像对齐）</div>';
+          const zh = String(w['释义(中文)'] || '').trim() || '（暂无中文释义）';
+          const en = String(w['释义(英文)'] || '').split(/[\r\n]+/).filter(Boolean)[0] || '';
+          const m = VocabAdvanced.morphology(w);
+          const morphText = [m.root && `词根: ${m.root}`, m.affix && `词缀: ${m.affix}`, m.family && `同族: ${m.family}`].filter(Boolean).join(' · ');
+          return `<div class="flashcard-cell flashcard-back">
+            <div class="flashcard-meta"><span>#${w._index || ''} · 背面答案（已左右镜像）</span><span>默写核对</span></div>
+            <div style="margin:auto 0;">
+              <div class="flashcard-zh">${escapeHtml(zh)}</div>
+              ${en ? `<div class="flashcard-en">${escapeHtml(en)}</div>` : ''}
+              ${morphText ? `<div class="flashcard-morph">${escapeHtml(morphText)}</div>` : ''}
+            </div>
+            <div class="flashcard-write-line">拼写自测：</div>
+          </div>`;
+        })).join('');
+        pages.push(`<div class="a4-page flashcard-sheet theme-${config.paperTheme || 'blue'} ${config.printInkSaver ? 'ink-saver' : ''}" data-flashcard-side="back">
+          <div class="page-content-shell">
+            <div class="page-header">
+              <div class="header-title-block">
+                <span class="header-book-title">✂️ ${escapeHtml(config.selectedBookName)} · 双面闪卡（第 ${sheet.sheet}/${totalSheets} 张 · 背面镜像）</span>
+                <span class="header-sub-tag">左右列已自动翻转，双面长边打印后正反严丝合缝</span>
+              </div>
+              <div class="header-meta-line">背面：释义与自测</div>
+            </div>
+            <div class="flashcard-grid">${backCells}</div>
+            <div class="page-footer">
+              <span>✂️ 2×4 便携闪卡 · 背面镜像对齐页</span>
+              <span>第 ${pages.length + 1} / ${totalSheets * 2} 面</span>
+            </div>
+          </div>
+        </div>`);
+      }
+      return pages.join('');
+    }
+
+    function buildStandaloneFlashcardsHtml(words, config) {
+      const pagesHtml = buildFlashcardPagesHtml(words, config);
+      const styles = getPrintStylesText();
+      return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:;">
+  <title>${escapeHtml(config.selectedBookName)} - A4双面镜像裁剪闪卡</title>
+  <style>
+    ${styles}
+    @page { size: A4 portrait; margin: 0; }
+    body { margin: 0; padding: 0; background: #ffffff; display: block !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .a4-page { box-shadow: none !important; margin: 0 auto !important; page-break-after: always !important; break-after: page !important; }
+    .a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    .no-print { display: none !important; }
+  </style>
+</head>
+<body style="background:#ffffff; margin:0; padding:0;">${pagesHtml}</body>
+</html>`;
+    }
+
     function buildAllPagesHtml(words, config, includeCover = null, maxPhysicalPages = Infinity) {
+      if (config.flashcardMode && !config.bookletMode) {
+        return buildFlashcardPagesHtml(words, config, maxPhysicalPages);
+      }
       const showCover = (includeCover !== null) ? includeCover : config.showCover;
       config = {...config, showCover};
       const groups = getPageGroups(words, config);
@@ -6496,13 +7326,30 @@
         </div>`).join('');
     }
 
+    let cachedPrintStyles = null;
+    function getPrintStylesText() {
+      if (cachedPrintStyles !== null) return cachedPrintStyles;
+      const raw = document.querySelector('style')?.textContent || '';
+      const extract = (startMarker, endMarker) => {
+        const s = raw.indexOf(startMarker);
+        const e = raw.indexOf(endMarker);
+        return (s >= 0 && e > s) ? raw.slice(s + startMarker.length, e) : '';
+      };
+      const base = extract('/* === PRINT_BASE_START === */', '/* === PRINT_BASE_END === */');
+      const core = extract('/* === PRINT_CORE_STYLES_START === */', '/* === PRINT_CORE_STYLES_END === */');
+      const media = extract('/* === PRINT_MEDIA_START === */', '/* === PRINT_MEDIA_END === */');
+      cachedPrintStyles = (base && core) ? `${base}\n${core}\n${media}` : raw;
+      return cachedPrintStyles;
+    }
+
     function buildStandalonePrintHtml(words, config, includeCover = null) {
       const pagesHtml = buildAllPagesHtml(words, config, includeCover);
-      const styles = document.querySelector('style')?.textContent || '';
+      const styles = getPrintStylesText();
       return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:;">
   <title>${escapeHtml(config.selectedBookName)} - 单词排版打印本</title>
   <style>
     ${styles}
@@ -6573,7 +7420,11 @@
         ? 'reading' : config.definitionDetail === 'brief' && wordsPerPage === 12 && !config.showCover && config.paperTheme === 'mono'
           ? 'economy' : config.definitionDetail === 'brief' && wordsPerPage === 8 && !config.smartDensity && config.fontSizeMode === 'medium'
             ? 'comfort' : 'custom';
+      const pagerBar = document.getElementById('previewWindowPager');
       if (!words.length) {
+        if (pagerBar) pagerBar.style.display = 'none';
+        const alertEl = document.getElementById('previewOverflowAlert');
+        if (alertEl) alertEl.style.display = 'none';
         previewArea.innerHTML = '<p style="padding:30px;color:white;">没有符合条件的单词，请调整筛选或恢复勾选。</p>';
         pageCountStatus.textContent = '当前筛选为0词';
         previewPageIndicator.textContent = '共0页';
@@ -6586,7 +7437,29 @@
       const totalContentPages = pageGroups.length;
       const totalPagesWithCover = totalContentPages + (config.showCover ? 1 : 0);
       syncPrintOrientation(config.bookletMode);
+      if (config.flashcardMode && !config.bookletMode) {
+        if (pagerBar) pagerBar.style.display = 'none';
+        const totalSheets = Math.max(1, Math.ceil(words.length / 8));
+        const physicalSides = totalSheets * 2;
+        const renderLimit = (isFullRenderForPrint || showAllPreviewPages) ? physicalSides : Math.min(12, physicalSides);
+        previewArea.innerHTML = buildFlashcardPagesHtml(words, config, renderLimit);
+        if (renderLimit < physicalSides && !isFullRenderForPrint) {
+          const notice = document.createElement('div');
+          notice.className = 'no-print preview-notice-card';
+          notice.style.cssText = 'background:#faf5ff;border:1px solid #d8b4fe;border-radius:8px;padding:14px 20px;margin:18px auto;max-width:650px;text-align:center;';
+          notice.innerHTML = `双面裁剪闪卡共 ${totalSheets} 张 A4 纸（${physicalSides} 个正反打印面），当前预览前 ${renderLimit} 面。<button type="button" id="btnLoadAllPreview" style="margin-left:8px;padding:4px 10px;cursor:pointer;">展开全部</button>`;
+          previewArea.appendChild(notice);
+          notice.querySelector('button').onclick = () => { showAllPreviewPages = true; renderPages(); };
+        }
+        previewPageIndicator.textContent = `✂️ 双面裁剪闪卡 · 共 ${words.length} 词 · ${totalSheets} 张双面 A4 纸 (${physicalSides} 面)`;
+        pageCountStatus.textContent = `已生成 A4 双面镜像裁剪闪卡（请用“双面长边翻页”打印，共 ${totalSheets} 张纸）`;
+        updatePreviewZoom();
+        updateCostEstimate();
+        if (document.getElementById('layoutReport').textContent.trim()) updatePreflight();
+        return;
+      }
       if (config.bookletMode) {
+        if (pagerBar) pagerBar.style.display = 'none';
         const physicalSides = VocabAdvanced.bookletOrder(totalPagesWithCover).length;
         const renderLimit = (isFullRenderForPrint || showAllPreviewPages) ? physicalSides : Math.min(12, physicalSides);
         previewArea.innerHTML = buildAllPagesHtml(words, config, null, renderLimit);
@@ -6603,49 +7476,74 @@
         updatePreviewZoom();
         updateCostEstimate();
         if (document.getElementById('layoutReport').textContent.trim()) updatePreflight();
+        if (!isFullRenderForPrint) scheduleAutoOverflowCheck();
         return;
       }
-      const renderLimit = (isFullRenderForPrint || showAllPreviewPages) ? totalContentPages : Math.min(12, totalContentPages);
+
+      const useWindow = !isFullRenderForPrint && !showAllPreviewPages && totalContentPages > 12;
+      if (!useWindow) previewPageOffset = 0;
+      else previewPageOffset = Math.max(0, Math.min(previewPageOffset, totalContentPages - 1));
+      const startPage = useWindow ? previewPageOffset : 0;
+      const endPage = useWindow ? Math.min(totalContentPages, startPage + 12) : totalContentPages;
+      const renderedCount = endPage - startPage;
+
+      if (pagerBar) {
+        if (useWindow) {
+          pagerBar.style.display = 'inline-flex';
+          const rangeTxt = document.getElementById('previewWindowRangeText');
+          if (rangeTxt) rangeTxt.textContent = `${startPage + 1}–${endPage}/${totalContentPages}页`;
+          const prevBtn = document.getElementById('btnPrevPreviewWindow');
+          const nextBtn = document.getElementById('btnNextPreviewWindow');
+          const jumpInp = document.getElementById('previewJumpPage');
+          if (prevBtn) prevBtn.disabled = startPage <= 0;
+          if (nextBtn) nextBtn.disabled = endPage >= totalContentPages;
+          if (jumpInp) { jumpInp.max = totalContentPages; jumpInp.value = startPage + 1; }
+        } else {
+          pagerBar.style.display = 'none';
+        }
+      }
 
       const frag = document.createDocumentFragment();
 
-      // 1. Cover
-      if (config.showCover) {
+      // 1. Cover (when starting from page 1)
+      if (config.showCover && startPage === 0) {
         const coverWrapper = document.createElement('div');
         coverWrapper.innerHTML = buildCoverPageHtml(config);
         frag.appendChild(coverWrapper.firstElementChild);
       }
 
       // 2. Pages
-      for (let p = 0; p < renderLimit; p++) {
+      for (let p = startPage; p < endPage; p++) {
         const pageWords = pageGroups[p];
         const pageWrapper = document.createElement('div');
         pageWrapper.innerHTML = buildSinglePageHtml(p, pageWords, totalContentPages, config);
         frag.appendChild(pageWrapper.firstElementChild);
       }
 
-      // 3. Notice if truncated
-      if (renderLimit < totalContentPages && !isFullRenderForPrint) {
+      // 3. Notice if windowed
+      if (useWindow) {
         const noticeEl = document.createElement('div');
         noticeEl.className = 'no-print preview-notice-card';
         noticeEl.style.cssText = 'background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:18px 24px; margin:24px auto; max-width:650px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.08);';
         noticeEl.innerHTML = `
           <div style="font-weight:700; color:#0369a1; font-size:14px; margin-bottom:6px;">
-            极速流畅预览模式生效中
+            极速流畅分段预览（当前第 ${startPage + 1}–${endPage} / 共 ${totalContentPages} 内容页）
           </div>
           <div style="font-size:12px; color:#475569; margin-bottom:12px; line-height:1.6;">
-            已优先为您呈现前 <strong>${renderLimit}</strong> 页高保真预览（操作丝滑不卡顿）。<br>
-            大词库推荐使用<strong>“直接下载 PDF”</strong>，后台静默生成，彻底告别浏览器打印卡死！
+            每次渲染 <strong>${renderedCount}</strong> 页保持界面丝滑不卡顿，可使用顶部跳页栏或下方按钮翻看任意页。<br>
+            大词库导出完整文档推荐使用<strong>“直接下载 PDF”</strong>，后台静默生成防卡死！
           </div>
-          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-            <button type="button" id="btnNoticeDownload" style="background:#059669; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; box-shadow: 0 2px 8px rgba(5,150,105,0.25);">
-              直接下载 PDF / 离线文件 (防卡死)
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnNoticePrevGroup" ${startPage <= 0 ? 'disabled' : ''} style="background:#fff; color:#1e293b; border:1px solid #cbd5e1; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">◀ 上一组 12 页</button>
+            <button type="button" id="btnNoticeNextGroup" ${endPage >= totalContentPages ? 'disabled' : ''} style="background:#fff; color:#1e293b; border:1px solid #cbd5e1; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">下一组 12 页 ▶</button>
+            <button type="button" id="btnNoticeDownload" style="background:#059669; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; box-shadow: 0 2px 8px rgba(5,150,105,0.25);">
+              直接下载 PDF / 离线文件
             </button>
-            <button type="button" id="btnLoadAllPreview" style="background:#2563eb; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
-              展开全部 ${totalContentPages} 页预览
+            <button type="button" id="btnLoadAllPreview" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+              展开全部 ${totalContentPages} 页
             </button>
-            <button type="button" id="btnNoticePrint" style="background:#0f172a; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
-              浏览器打印预览 (Ctrl+P)
+            <button type="button" id="btnNoticePrint" style="background:#0f172a; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+              浏览器打印 (Ctrl+P)
             </button>
           </div>
         `;
@@ -6656,6 +7554,10 @@
       previewArea.innerHTML = '';
       previewArea.appendChild(frag);
 
+      const btnNoticePrev = document.getElementById('btnNoticePrevGroup');
+      if (btnNoticePrev) btnNoticePrev.onclick = () => { previewPageOffset = Math.max(0, startPage - 12); previewArea.scrollTop = 0; renderPages(); };
+      const btnNoticeNext = document.getElementById('btnNoticeNextGroup');
+      if (btnNoticeNext) btnNoticeNext.onclick = () => { previewPageOffset = Math.min(totalContentPages - 1, startPage + 12); previewArea.scrollTop = 0; renderPages(); };
       const btnNoticeDownload = document.getElementById('btnNoticeDownload');
       if (btnNoticeDownload) {
         btnNoticeDownload.onclick = openDirectDownloadModal;
@@ -6674,9 +7576,9 @@
       }
 
       const coverDetail = config.showCover ? `封面 1 页 + 单词 ${totalContentPages} 页 · 每页 ${config.wordsPerPage} 词` : `单词 ${totalContentPages} 页 · 每页 ${config.wordsPerPage} 词`;
-      if (renderLimit < totalContentPages && !isFullRenderForPrint) {
-        previewPageIndicator.textContent = `共 ${totalPagesWithCover} 页 (极速预览前 ${renderLimit + (config.showCover ? 1 : 0)} 页 · 每页 ${config.wordsPerPage} 词)`;
-        pageCountStatus.textContent = `极速预览前 ${renderLimit} 页 (全书共 ${totalPagesWithCover} 页 · 每页 ${config.wordsPerPage} 词 · 建议使用直接下载防卡死)`;
+      if (useWindow) {
+        previewPageIndicator.textContent = `共 ${totalPagesWithCover} 页 (预览第 ${startPage + 1}–${endPage} 页 · 每页 ${config.wordsPerPage} 词)`;
+        pageCountStatus.textContent = `分段预览第 ${startPage + 1}–${endPage} 页 (全书共 ${totalPagesWithCover} 页 · 每页 ${config.wordsPerPage} 词)`;
       } else {
         previewPageIndicator.textContent = `共 ${totalPagesWithCover} 页 A4 纸 (${coverDetail})`;
         pageCountStatus.textContent = `已生成 ${totalPagesWithCover} 页 A4 打印预览 (${coverDetail} · ${getCardStyleName(config.cardStyle)})`;
@@ -6692,7 +7594,7 @@
       }
 
       updatePreviewZoom();
-      if (scrollToContent && config.showCover) {
+      if (scrollToContent && config.showCover && startPage === 0) {
         requestAnimationFrame(() => {
           scrollToFirstWordPage();
         });
@@ -6702,6 +7604,7 @@
 
       updateCostEstimate();
       if (document.getElementById('layoutReport').textContent.trim()) updatePreflight();
+      if (!isFullRenderForPrint) scheduleAutoOverflowCheck();
     }
 
     function getTemplateName(t) {
@@ -7237,9 +8140,28 @@
 
     daySelect.onchange = renderPages;
 
-    const btnRefresh = document.getElementById('btnRefresh');
-    if (btnRefresh) {
-      btnRefresh.onclick = () => renderPages();
+    document.getElementById('bookletMode')?.addEventListener('change', event => {
+      if (event.target.checked && document.getElementById('flashcardMode')?.checked) {
+        document.getElementById('flashcardMode').checked = false;
+      }
+    });
+    document.getElementById('flashcardMode')?.addEventListener('change', event => {
+      if (event.target.checked && document.getElementById('bookletMode')?.checked) {
+        document.getElementById('bookletMode').checked = false;
+      }
+    });
+
+    function getPhysicalPageStats(words, config) {
+      if (config.flashcardMode && !config.bookletMode) {
+        const sheets = words.length ? Math.ceil(words.length / 8) : 0;
+        const pages = sheets * 2;
+        return {logicalPages: pages, pages, duplex: true, sheets, isFlashcard: true};
+      }
+      const logicalPages = getPageGroups(words, config).length + (words.length && config.showCover ? 1 : 0);
+      const pages = config.bookletMode ? VocabAdvanced.bookletOrder(logicalPages).length : logicalPages;
+      const duplex = config.bookletMode || config.printDuplex !== 'off';
+      const sheets = duplex ? Math.ceil(pages / 2) : pages;
+      return {logicalPages, pages, duplex, sheets, isFlashcard: false};
     }
 
     rangeStart.oninput = debounce(renderPages, 180);
@@ -7264,7 +8186,10 @@
         alert('当前范围没有可打印的单词，请调整范围或筛选条件。');
         return;
       }
-      const totalContentPages = getPageGroups(words, getRenderConfig()).length;
+      const cfg = getRenderConfig();
+      const totalContentPages = cfg.flashcardMode && !cfg.bookletMode
+        ? Math.ceil(words.length / 8) * 2
+        : getPageGroups(words, cfg).length;
 
       if (totalContentPages > 30) {
         const useDirect = await askConfirmation(
@@ -7362,20 +8287,22 @@
       const allWords = annotateBookWords(baseWords);
       const selectedWords = getSelectedWords();
 
-      const totalAllPages = getPageGroups(allWords, config).length;
-      const totalSelectedPages = getPageGroups(selectedWords, config).length;
+      const allStats = getPhysicalPageStats(allWords, config);
+      const selStats = getPhysicalPageStats(selectedWords, config);
 
       if (modalBookNameDisplay) modalBookNameDisplay.textContent = config.selectedBookName;
-      if (modalPagesCountBadge) modalPagesCountBadge.textContent = `全书共 ${totalAllPages} 页 A4 (${allWords.length} 词)`;
+      if (modalPagesCountBadge) modalPagesCountBadge.textContent = `全书共 ${allStats.pages} 个打印面 (${allWords.length} 词)`;
       if (modalConfigSummary) {
-        modalConfigSummary.textContent = `排版规格：每页 ${config.wordsPerPage} 词 · ${getCardStyleName(config.cardStyle)} · ${getThemeName(config.paperTheme)} · ${getFontSizeName(config.fontSizeMode)} · ${getTemplateName(config.template)} · 抄写：${getCopyPracticeSummary(config)}`;
+        modalConfigSummary.textContent = allStats.isFlashcard
+          ? `排版规格：A4 双面镜像裁剪闪卡 (2×4 共8张/页) · ${getThemeName(config.paperTheme)}`
+          : `排版规格：每页 ${config.wordsPerPage} 词 · ${getCardStyleName(config.cardStyle)} · ${getThemeName(config.paperTheme)} · ${getFontSizeName(config.fontSizeMode)} · ${getTemplateName(config.template)} · 抄写：${getCopyPracticeSummary(config)}`;
       }
 
-      if (dlScopeAllLabel) dlScopeAllLabel.textContent = `整本词书 (${allWords.length} 词 · ${totalAllPages + (config.showCover ? 1 : 0)} 页${config.showCover ? '，含封面' : ''})`;
-      if (dlScopeCurrentLabel) dlScopeCurrentLabel.textContent = `当前预览范围 (${selectedWords.length} 词 · ${totalSelectedPages + (config.showCover ? 1 : 0)} 页${config.showCover ? '，含封面' : ''})`;
+      if (dlScopeAllLabel) dlScopeAllLabel.textContent = `整本词书 (${allWords.length} 词 · ${allStats.pages} 页${!allStats.isFlashcard && config.showCover ? '，含封面' : ''})`;
+      if (dlScopeCurrentLabel) dlScopeCurrentLabel.textContent = `当前预览范围 (${selectedWords.length} 词 · ${selStats.pages} 页${!selStats.isFlashcard && config.showCover ? '，含封面' : ''})`;
 
       if (pdfEstimateTimeHint) {
-        pdfEstimateTimeHint.textContent = `（全书共 ${totalAllPages} 页，耗时取决于页数和电脑性能，请等待生成完成）`;
+        pdfEstimateTimeHint.textContent = `（预计用纸 ${selStats.sheets} 张）`;
       }
 
       dlScopeCurrent.checked = true;
@@ -7988,8 +8915,10 @@
         const config = getRenderConfig();
         const words = getTargetWordsForExport();
         const scopeTag = (dlScopeCurrent && dlScopeCurrent.checked) ? '选定范围' : '全书完整版';
-        const totalP = getPageGroups(words, config).length + (config.showCover ? 1 : 0);
-        const baseName = `${safeExportName(config.selectedBookName)}_${scopeTag}_每页${config.wordsPerPage}词_共${totalP}页`;
+        const stats = getPhysicalPageStats(words, config);
+        const totalP = stats.pages;
+        const specTag = stats.isFlashcard ? '双面闪卡' : `每页${config.wordsPerPage}词`;
+        const baseName = `${safeExportName(config.selectedBookName)}_${scopeTag}_${specTag}_共${totalP}页`;
         if (document.getElementById('exportFormat').value === 'html') {
           executeHtmlDownload(words, baseName + '.html', null, config);
           return;
@@ -8047,37 +8976,82 @@
       };
     }
 
-    function updatePreflight(forExport = false) {
-      const config = getRenderConfig();
-      const words = forExport ? getTargetWordsForExport() : getSelectedWords();
-      const result = VocabWorkbench.preflight(words, config);
-      const clipped = Array.from(previewArea.querySelectorAll('[title]')).filter(el => el.clientHeight && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1));
-      if (clipped.length) result.warnings.push(`当前预览中 ${clipped.length} 处内容有截短，可悬停查看原文或使用完整释义。`);
+    function measurePreviewOverflow() {
       const overlaps = Array.from(previewArea.querySelectorAll('.p-slots')).filter(el => {
         const slot = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();
         return slot.top < row.top - 1 || slot.bottom > row.bottom + 1;
       });
-      if (overlaps.length) result.warnings.push(`检测到 ${overlaps.length} 处练习格空间不足，请减少每页词数。`);
+      const overflowPages = Array.from(previewArea.querySelectorAll('.a4-page:not(.cover-page):not(.full-definitions):not(.booklet-sheet)')).filter(page => {
+        if (page.clientHeight && page.scrollHeight > page.clientHeight + 3) return true;
+        const shell = page.querySelector('.page-content-shell');
+        return Boolean(shell && shell.clientHeight && shell.scrollHeight > shell.clientHeight + 3);
+      });
       const alertEl = document.getElementById('previewOverflowAlert');
       const msgEl = document.getElementById('previewOverflowMsg');
       if (alertEl && msgEl) {
-        if (overlaps.length > 0) {
+        if (overflowPages.length > 0) {
+          msgEl.textContent = `检测到 ${overflowPages.length} 页纵向内容超限`;
+          alertEl.style.display = 'inline-flex';
+        } else if (overlaps.length > 0) {
           msgEl.textContent = `检测到 ${overlaps.length} 处练习格排版紧张`;
           alertEl.style.display = 'inline-flex';
         } else {
           alertEl.style.display = 'none';
         }
       }
-      const logicalPages = getPageGroups(words, config).length + (words.length && config.showCover ? 1 : 0);
-      const pages = config.bookletMode ? VocabAdvanced.bookletOrder(logicalPages).length : logicalPages;
-      const duplex = config.bookletMode || config.printDuplex !== 'off';
-      const sheets = duplex ? Math.ceil(pages / 2) : pages;
+      return {overlaps, overflowPages};
+    }
+
+    let autoOverflowTimer = null;
+    function scheduleAutoOverflowCheck() {
+      clearTimeout(autoOverflowTimer);
+      autoOverflowTimer = setTimeout(() => {
+        if (currentBookWords && currentBookWords.length) measurePreviewOverflow();
+      }, 120);
+    }
+
+    document.getElementById('btnPrevPreviewWindow')?.addEventListener('click', () => {
+      previewPageOffset = Math.max(0, previewPageOffset - 12);
+      previewArea.scrollTop = 0;
+      renderPages();
+    });
+    document.getElementById('btnNextPreviewWindow')?.addEventListener('click', () => {
+      const total = getPageGroups(getSelectedWords(), getRenderConfig()).length;
+      if (previewPageOffset + 12 < total) {
+        previewPageOffset += 12;
+        previewArea.scrollTop = 0;
+        renderPages();
+      }
+    });
+    const jumpToPreviewPage = () => {
+      const total = Math.max(1, getPageGroups(getSelectedWords(), getRenderConfig()).length);
+      const target = Math.max(1, Math.min(total, parseInt(document.getElementById('previewJumpPage')?.value) || 1));
+      previewPageOffset = Math.floor((target - 1) / 12) * 12;
+      previewArea.scrollTop = 0;
+      renderPages();
+    };
+    document.getElementById('btnJumpPreviewPage')?.addEventListener('click', jumpToPreviewPage);
+    document.getElementById('previewJumpPage')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); jumpToPreviewPage(); }
+    });
+
+    function updatePreflight(forExport = false) {
+      const config = getRenderConfig();
+      const words = forExport ? getTargetWordsForExport() : getSelectedWords();
+      const result = VocabWorkbench.preflight(words, config);
+      const clipped = Array.from(previewArea.querySelectorAll('[title]')).filter(el => el.clientHeight && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1));
+      if (clipped.length) result.warnings.push(`当前预览中 ${clipped.length} 处内容有截短，可悬停查看原文或使用完整释义。`);
+      const {overlaps, overflowPages} = measurePreviewOverflow();
+      if (overflowPages.length) result.warnings.push(`检测到 ${overflowPages.length} 页纵向内容超出 A4 页高，建议点击“一键优化”减少每页词数。`);
+      if (overlaps.length) result.warnings.push(`检测到 ${overlaps.length} 处练习格空间不足，请减少每页词数。`);
+      const {logicalPages, pages, duplex, sheets, isFlashcard} = getPhysicalPageStats(words, config);
       if (forExport) {
-        modalPagesCountBadge.textContent = `${words.length} 词 · ${pages} 个打印面${config.showCover ? '（含封面）' : ''}`;
+        modalPagesCountBadge.textContent = `${words.length} 词 · ${pages} 个打印面${!isFlashcard && config.showCover ? '（含封面）' : isFlashcard ? '（正反闪卡）' : ''}`;
         pdfEstimateTimeHint.textContent = `预计用纸 ${sheets} 张`;
       }
+      if (isFlashcard && config.printDuplex !== 'long') result.warnings.push('双面闪卡请在打印机对话框启用“双面长边翻页”，确保正反裁剪框对齐。');
       if (config.bookletMode && config.printDuplex === 'off') result.warnings.push('小册子需要在打印机设置中启用双面短边翻页。');
-      if (config.smartDensity) result.warnings.push('智能密度已启用：每页词数会按内容长度动态变化。');
+      if (config.smartDensity && !isFlashcard) result.warnings.push('智能密度已启用：每页词数会按内容长度动态变化。');
       const estimate = VocabAdvanced.estimateCost({pages,duplex,paperPrice:document.getElementById('paperPrice').value,inkPrice:document.getElementById('inkPrice').value,inkSaver:config.printInkSaver,copies:document.getElementById('printCopies').value});
       const message = `${words.length}词 · ${config.bookletMode ? logicalPages + '个逻辑页 / ' : ''}${pages}个打印面 · 预计${sheets}张纸 · ¥${estimate.total.toFixed(2)}\n` + (result.warnings.length ? result.warnings.join('\n') : '未发现明显风险。请按实际纸张尺寸预览打印。');
       document.getElementById(forExport ? 'exportPreflight' : 'layoutReport').textContent = message;
@@ -8123,9 +9097,72 @@
       document.getElementById('definitionDetail').dispatchEvent(new Event('change'));
       updatePreflight();
     };
+    function buildCompactAnswerKeyHtml(words, config) {
+      const perPage = 75;
+      const chunks = [];
+      for (let i = 0; i < words.length; i += perPage) chunks.push(words.slice(i, i + perPage));
+      if (!chunks.length) chunks.push([]);
+      const totalPages = chunks.length;
+      const pagesHtml = chunks.map((chunk, pageIdx) => {
+        const itemsHtml = chunk.map((w, idx) => {
+          const num = w._index || (pageIdx * perPage + idx + 1);
+          const zh = String(w['释义(中文)'] || w['释义(英文)'] || '').split(/[\r\n；;]+/).filter(Boolean).slice(0, 2).join('；');
+          return `<div class="compact-answer-item"><span class="compact-answer-idx">#${num}</span><span class="compact-answer-word">${escapeHtml(w['单词'])}</span><span class="compact-answer-zh">${escapeHtml(zh)}</span></div>`;
+        }).join('');
+        return `<div class="a4-page theme-${config.paperTheme || 'blue'} margin-${config.marginMode || 'center'} ${config.printInkSaver ? 'ink-saver' : ''}">
+          <div class="page-content-shell">
+            <div class="page-header">
+              <div class="header-title-block">
+                <span class="header-book-title">${escapeHtml(config.selectedBookName)} · 紧凑核对答案卡</span>
+                <span class="header-sub-tag">共 ${words.length} 词 · 3栏省纸速查</span>
+              </div>
+              <div class="header-meta-line">得分: ______ / ${words.length} &nbsp; 日期: ____/____/____</div>
+            </div>
+            <div class="compact-answer-grid">${itemsHtml}</div>
+            <div class="page-footer">
+              <span>A4 紧凑核对答案卡 · 本页 ${chunk.length} 词</span>
+              <span>答案第 ${pageIdx + 1} / ${totalPages} 页</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      const styles = getPrintStylesText();
+      return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:;">
+  <title>${escapeHtml(config.selectedBookName)} - 紧凑核对答案卡</title>
+  <style>
+    ${styles}
+    @page { size: A4 portrait; margin: 0; }
+    body { margin: 0; padding: 0; background: #ffffff; display: block !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .a4-page { box-shadow: none !important; margin: 0 auto !important; page-break-after: always !important; break-after: page !important; }
+    .a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    .no-print { display: none !important; }
+  </style>
+</head>
+<body style="background:#ffffff; margin:0; padding:0;">${pagesHtml}</body>
+</html>`;
+    }
+
     document.getElementById('downloadPracticePair').onclick = async () => {
       const words = getTargetWordsForExport();
+      if (!words.length) return alert('当前范围没有可导出的单词。');
       const config = getRenderConfig();
+      const useCompactAnswer = document.getElementById('compactPairAnswer')?.checked;
+      if (useCompactAnswer) {
+        const practiceCfg = {...config, template:'cloze', clozeType:'word', exerciseMode:'zh_to_en', volumeSubTitle:'练习版（隐藏拼写）'};
+        const practicePages = getPageGroups(words, practiceCfg).length + (config.showCover ? 1 : 0);
+        const answerPages = Math.max(1, Math.ceil(words.length / 75));
+        const zipFname = `${safeExportName(config.selectedBookName)}_练习版+紧凑答案卡_PDF.zip`;
+        const volumes = [
+          {filename: `${safeExportName(config.selectedBookName)}_练习版_共${practicePages}页.pdf`, html: buildStandalonePrintHtml(words, practiceCfg, config.showCover)},
+          {filename: `${safeExportName(config.selectedBookName)}_紧凑答案卡_共${answerPages}页.pdf`, html: buildCompactAnswerKeyHtml(words, config)}
+        ];
+        await runBackgroundExport({zipFilename: zipFname, format: 'pdf', volumes}, 'zip', zipFname, document.getElementById('downloadPracticePair'), '正在打包练习版＋紧凑答案卡…');
+        return;
+      }
       const versions = [
         {template:'cloze',clozeType:'word',exerciseMode:'zh_to_en', volumeSubTitle:'练习版（隐藏拼写）'},
         {template:'standard',clozeType:'zh', volumeSubTitle:'答案版'}
@@ -8133,6 +9170,44 @@
         volTitle:override.volumeSubTitle,volFilenamePart:index ? '答案版' : '练习版',pageCount:getPageGroups(words,{...config,...override}).length}));
       await executeZipDownload(versions,'pdf',document.getElementById('downloadPracticePair'));
     };
+
+    const btnDownloadCompactAnswerKey = document.getElementById('downloadCompactAnswerKey');
+    if (btnDownloadCompactAnswerKey) {
+      btnDownloadCompactAnswerKey.onclick = async () => {
+        const words = getTargetWordsForExport();
+        if (!words.length) return alert('当前范围没有可导出的单词。');
+        const config = getRenderConfig();
+        const html = buildCompactAnswerKeyHtml(words, config);
+        const pages = Math.max(1, Math.ceil(words.length / 75));
+        const baseName = `${safeExportName(config.selectedBookName)}_紧凑答案卡_共${pages}页`;
+        const wantsHtml = document.getElementById('exportFormat')?.value === 'html' || btnDownloadFullPdf.disabled;
+        if (wantsHtml) {
+          saveGeneratedBlob(new Blob([html], {type:'text/html;charset=utf-8'}), baseName + '.html');
+          showToast(`已导出紧凑答案卡 HTML（共 ${pages} 页）`);
+          return;
+        }
+        await runBackgroundExport({filename: baseName + '.pdf', html}, 'pdf', baseName + '.pdf', btnDownloadCompactAnswerKey, `正在生成 ${pages} 页紧凑答案卡 PDF…`);
+      };
+    }
+
+    const btnDownloadFlashcards = document.getElementById('downloadFlashcards');
+    if (btnDownloadFlashcards) {
+      btnDownloadFlashcards.onclick = async () => {
+        const words = getTargetWordsForExport();
+        if (!words.length) return alert('当前范围没有可导出的单词。');
+        const config = getRenderConfig();
+        const html = buildStandaloneFlashcardsHtml(words, config);
+        const sheets = Math.max(1, Math.ceil(words.length / 8));
+        const baseName = `${safeExportName(config.selectedBookName)}_A4双面镜像闪卡_共${sheets}张纸`;
+        const wantsHtml = document.getElementById('exportFormat')?.value === 'html' || btnDownloadFullPdf.disabled;
+        if (wantsHtml) {
+          saveGeneratedBlob(new Blob([html], {type:'text/html;charset=utf-8'}), baseName + '.html');
+          showToast(`已导出双面裁剪闪卡 HTML（共 ${sheets} 张双面纸）`);
+          return;
+        }
+        await runBackgroundExport({filename: baseName + '.pdf', html}, 'pdf', baseName + '.pdf', btnDownloadFlashcards, `正在生成 ${sheets * 2} 面双面镜像闪卡 PDF…`);
+      };
+    }
 
     function saveGeneratedBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -8176,11 +9251,10 @@
       if (!output || !currentBookWords.length) return;
       const config = getRenderConfig();
       const words = getSelectedWords();
-      const logicalPages = getPageGroups(words, config).length + (words.length && config.showCover ? 1 : 0);
-      const printedSides = config.bookletMode ? VocabAdvanced.bookletOrder(logicalPages).length : logicalPages;
+      const {pages: printedSides, duplex} = getPhysicalPageStats(words, config);
       const estimate = VocabAdvanced.estimateCost({
         pages:printedSides,
-        duplex:config.bookletMode || config.printDuplex !== 'off',
+        duplex,
         paperPrice:document.getElementById('paperPrice').value,
         inkPrice:document.getElementById('inkPrice').value,
         inkSaver:config.printInkSaver,
@@ -8343,19 +9417,24 @@
     VocabWorkbench.init({
       words: () => currentBookWords,
       bookChanged: () => { generatedDailyPlan = null; },
-      restored: () => { renderRecentBooks(); rememberCurrentBook(); },
+      restored: () => { renderRecentBooks(); renderMyCustomBooks(); rememberCurrentBook(); },
       backupSession: () => ({
         bookPath:currentBookSource, bookName:previewBookTitle.textContent, shuffleSeed,
-        ...(currentBookSource.startsWith('local:') ? {words:currentBookWords} : {})
+        ...(currentBookSource.startsWith('local:') ? {words:currentBookWords.map(({_original, _edited, ...rest}) => rest)} : {})
       }),
       restoreSession: async session => {
         if (!session || !session.bookPath) return;
         if (Number.isSafeInteger(session.shuffleSeed)) shuffleSeed = session.shuffleSeed;
-        if (session.words) {
+        if (String(session.bookPath).startsWith('custom:') && VocabWorkbench.getCustomBook?.(session.bookPath)) {
+          openSavedCustomBook(session.bookPath);
+        } else if (session.words) {
           const words = VocabWorkbench.validateWords(session.words);
-          currentBookWords = words; previewBookTitle.textContent = session.bookName || '本地词书';
-          currentBookSource = customBookIdentity(words, previewBookTitle.textContent);
+          currentBookSource = customBookIdentity(words, session.bookName || '本地词书');
+          currentBookWords = VocabWorkbench.applyWordEdits(currentBookSource, words);
+          previewBookTitle.textContent = session.bookName || '本地词书';
           bookRequestId++; VocabWorkbench.bookChanged();
+          previewPageOffset = 0;
+          updateBookFieldHints();
           rangeEnd.max = words.length; updateDaySelect();
         } else {
           const book = findCatalogBook(session.bookPath);
@@ -8365,6 +9444,7 @@
       refresh: () => {
         generatedDailyPlan = null;
         shuffledOrderCache = null;
+        updateBookFieldHints();
         updateDaySelect(); updateBatchSummary(); updateAllScopeSummary(); renderProgressCard(); renderPages();
         bookWordCount.textContent = `${getProcessedBookWords().length} 词`;
         if (directDownloadModal.style.display === 'flex') { updateVolumeSelectOptions(); updatePreflight(true); }
@@ -8373,8 +9453,10 @@
         bookRequestId++; currentBookWords = words; previewBookTitle.textContent = name;
         showBookLoadNotice(skipped);
         currentBookSource = customBookIdentity(words, name);
+        previewPageOffset = 0;
         VocabWorkbench.bookChanged(); rangeStart.value = 1; batchStartPage.value = 1;
         rangeEnd.value = Math.min(40, words.length); rangeEnd.max = words.length;
+        updateBookFieldHints();
       },
       applyControls: () => {
         clearScenarioPresetActive();
@@ -8395,6 +9477,546 @@
       };
     }
 
+    let toastTimer = null;
+    function showToast(message, actionLabel = '', onAction = null, duration = 4500) {
+      const toast = document.getElementById('appToast');
+      const msgEl = document.getElementById('appToastMessage');
+      const actBtn = document.getElementById('appToastAction');
+      if (!toast || !msgEl || !actBtn) return;
+      clearTimeout(toastTimer);
+      msgEl.textContent = message;
+      if (actionLabel && typeof onAction === 'function') {
+        actBtn.hidden = false;
+        actBtn.textContent = actionLabel;
+        actBtn.onclick = () => {
+          toast.classList.remove('visible');
+          clearTimeout(toastTimer);
+          onAction();
+        };
+      } else {
+        actBtn.hidden = true;
+        actBtn.onclick = null;
+      }
+      toast.classList.add('visible');
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), duration);
+    }
+    document.getElementById('appToastClose')?.addEventListener('click', () => {
+      document.getElementById('appToast')?.classList.remove('visible');
+      clearTimeout(toastTimer);
+    });
+
+    function speakWord(wordText) {
+      const clean = String(wordText || '').trim();
+      if (!clean) return;
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showToast('当前浏览器不支持离线语音朗读');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        const phon = document.querySelector('input[name="phoneticType"]:checked')?.value || 'both';
+        utter.lang = phon === 'uk' ? 'en-GB' : 'en-US';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        showToast('朗读启动失败，请检查系统音频设置');
+      }
+    }
+
+    function updateBookFieldHints() {
+      const morphHint = document.getElementById('morphologyFieldHint');
+      const exHint = document.getElementById('exampleFieldHint');
+      if (!morphHint || !exHint) return;
+      const list = Array.isArray(currentBookWords) ? currentBookWords : [];
+      if (!list.length) {
+        morphHint.hidden = true;
+        exHint.hidden = true;
+        return;
+      }
+      let morphCount = 0, exCount = 0;
+      for (const w of list) {
+        const m = VocabAdvanced.morphology(w);
+        if (m.root || m.affix || m.family) morphCount++;
+        if (String(w?.['例句'] || w?.['英文例句'] || w?.example || '').trim()) exCount++;
+      }
+      const morphChecked = document.getElementById('showMorphology')?.checked;
+      const exMode = document.getElementById('exampleMode')?.value || 'off';
+
+      if (morphCount > 0) {
+        morphHint.hidden = false;
+        morphHint.classList.remove('warn');
+        morphHint.textContent = `当前词书包含 ${morphCount} 条词根/词缀/同族词数据。`;
+      } else if (morphChecked) {
+        morphHint.hidden = false;
+        morphHint.classList.add('warn');
+        morphHint.textContent = '提示：当前词书不含词根/词缀字段（系统不会凭空猜测拆词；导入含该字段的自定义词表时自动显示）。';
+      } else {
+        morphHint.hidden = true;
+      }
+
+      if (exCount > 0) {
+        exHint.hidden = false;
+        exHint.classList.remove('warn');
+        exHint.textContent = `当前词书包含 ${exCount} 条例句数据。`;
+      } else if (exMode !== 'off') {
+        exHint.hidden = false;
+        exHint.classList.add('warn');
+        exHint.textContent = '提示：当前内置词书不含例句字段（导入含“例句”列的 CSV/TSV/JSON 自定义词表时自动显示）。';
+      } else {
+        exHint.hidden = true;
+      }
+    }
+    document.getElementById('showMorphology')?.addEventListener('change', updateBookFieldHints);
+    document.getElementById('exampleMode')?.addEventListener('change', updateBookFieldHints);
+
+    const customImportModal = document.getElementById('customImportModal');
+    const customImportText = document.getElementById('customImportText');
+    const customImportTitle = document.getElementById('customImportTitle');
+    const customImportStatus = document.getElementById('customImportStatus');
+    let activeFormatMode = 'inline';
+
+    const FORMAT_GUIDES = {
+      inline: '格式规范：每行写 <code>英文单词 空格 中文释义</code>（如 <code>resilience n. 韧性；恢复力</code>），保留自定义义项并自动补齐音标与英释。',
+      plain: '格式规范：每行一个英文单词/短语，或用逗号隔开（如 <code>abandon, look up</code>），系统自动从 8.1 万词库配齐音标与中英释义。',
+      csv: '格式规范：Excel / WPS 另存为 UTF-8 CSV，首行表头支持 <code>单词,美音,英音,中文释义,英文释义,例句,词根,词缀</code>（可只填部分列）。',
+      json: '格式规范：标准 JSON 数组，每项支持 <code>单词</code>(必填)、<code>美音</code>、<code>英音</code>、<code>释义(中文)</code>、<code>释义(英文)</code>、<code>例句</code>、<code>词根</code>、<code>词缀</code>。'
+    };
+
+    function switchImportWorkshopTab(tab) {
+      document.querySelectorAll('.import-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.importTab === tab);
+      });
+      const pFmt = document.getElementById('importPanelFormat');
+      const pArt = document.getElementById('importPanelArticle');
+      const pLib = document.getElementById('importPanelLibrary');
+      const actionBtns = document.getElementById('customImportActionBtns');
+      if (pFmt) pFmt.style.display = tab === 'format' ? 'flex' : 'none';
+      if (pArt) pArt.style.display = tab === 'article' ? 'flex' : 'none';
+      if (pLib) pLib.style.display = tab === 'library' ? 'flex' : 'none';
+      if (actionBtns) actionBtns.style.display = tab === 'format' ? 'flex' : 'none';
+      if (tab === 'library') renderMyCustomBooks();
+    }
+    document.querySelectorAll('.import-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchImportWorkshopTab(btn.dataset.importTab));
+    });
+
+    document.querySelectorAll('.format-spec-card').forEach(card => {
+      card.addEventListener('click', () => {
+        activeFormatMode = card.dataset.fmt || 'inline';
+        document.querySelectorAll('.format-spec-card').forEach(c => c.classList.toggle('active', c === card));
+        const guideEl = document.getElementById('formatGuideText');
+        if (guideEl) guideEl.innerHTML = FORMAT_GUIDES[activeFormatMode] || FORMAT_GUIDES.inline;
+      });
+    });
+
+    document.getElementById('btnFillFormatSample')?.addEventListener('click', () => {
+      customImportText.value = VocabAdvanced.sampleImportText(activeFormatMode);
+      customImportTitle.value = '示例生词记忆本';
+      customImportStatus.style.color = '#0369a1';
+      customImportStatus.textContent = '已填入标准示例数据，点击右下角“生成记忆本并排版”即可立即预览效果！';
+    });
+
+    const downloadImportTpl = kind => {
+      const tpl = VocabAdvanced.buildImportTemplate(kind);
+      saveGeneratedBlob(new Blob([tpl.content], {type: tpl.mime}), tpl.filename);
+      showToast(`已下载《${tpl.filename}》，编辑保存后拖入窗口即可导入`);
+    };
+    document.getElementById('btnDownloadCsvTpl')?.addEventListener('click', () => downloadImportTpl('csv'));
+    document.getElementById('btnDownloadJsonTpl')?.addEventListener('click', () => downloadImportTpl('json'));
+    document.getElementById('btnDownloadTxtTpl')?.addEventListener('click', () => downloadImportTpl('txt'));
+
+    document.getElementById('btnCopyAiPrompt')?.addEventListener('click', async () => {
+      const promptText = VocabAdvanced.buildAiWordlistPrompt(customImportText?.value || '');
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast('已复制 AI 制表指令！发给 DeepSeek/豆包/ChatGPT 后将结果粘贴回来即可');
+      } catch {
+        customImportText.value = promptText;
+        customImportText.select();
+        showToast('已将 AI 制表指令填入文本框，请按 Ctrl+C / Cmd+C 复制');
+      }
+    });
+
+    const closeCustomImportModal = () => {
+      if (customImportModal) customImportModal.style.display = 'none';
+      document.getElementById('btnOpenCustomImport')?.focus();
+    };
+    document.getElementById('btnOpenCustomImport')?.addEventListener('click', () => {
+      if (!customImportModal) return;
+      renderMyCustomBooks();
+      switchImportWorkshopTab('format');
+      customImportModal.style.display = 'flex';
+      customImportStatus.textContent = '选择格式查看规范，粘贴词表或拖入文件后点击下方按钮即可排版抄写。';
+      customImportStatus.style.color = '#475569';
+      customImportText?.focus();
+    });
+    document.getElementById('btnCloseCustomImport')?.addEventListener('click', closeCustomImportModal);
+    document.getElementById('btnCancelCustomImport')?.addEventListener('click', closeCustomImportModal);
+    customImportModal?.addEventListener('click', e => { if (e.target === customImportModal) closeCustomImportModal(); });
+    customImportModal?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeCustomImportModal(); } });
+
+    const loadDroppedOrPickedFile = async f => {
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        switchImportWorkshopTab('format');
+        customImportText.value = txt;
+        const base = f.name.replace(/\.(txt|csv|tsv|json)$/i, '').trim();
+        if (base) customImportTitle.value = base;
+        customImportStatus.style.color = '#0369a1';
+        customImportStatus.textContent = `已读取文件《${f.name}》，点击下方“生成记忆本并排版”完成导入。`;
+      } catch {
+        customImportStatus.style.color = '#dc2626';
+        customImportStatus.textContent = '读取文件失败，请重试。';
+      }
+    };
+
+    const dropZone = document.getElementById('customImportDropZone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropZone.classList.add('dropzone-active');
+      }));
+      ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropZone.classList.remove('dropzone-active');
+      }));
+      dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) loadDroppedOrPickedFile(file);
+      });
+    }
+
+    const importModalFilePicker = document.createElement('input');
+    importModalFilePicker.type = 'file';
+    importModalFilePicker.accept = '.txt,.csv,.tsv,.json';
+    importModalFilePicker.hidden = true;
+    document.body.appendChild(importModalFilePicker);
+    document.getElementById('btnImportPickFile')?.addEventListener('click', () => importModalFilePicker.click());
+    importModalFilePicker.onchange = async e => {
+      await loadDroppedOrPickedFile(e.target.files?.[0]);
+      importModalFilePicker.value = '';
+    };
+
+    async function extractFromArticle(directApply = false) {
+      const passage = document.getElementById('articleInputText')?.value || '';
+      if (!passage.trim()) {
+        customImportStatus.style.color = '#dc2626';
+        customImportStatus.textContent = '请先粘贴一段英文文章或阅读真题内容。';
+        return;
+      }
+      const minLength = parseInt(document.getElementById('articleMinLetters')?.value) || 5;
+      const excludeStopwords = document.getElementById('articleFilterStopwords')?.checked !== false;
+      const extracted = VocabAdvanced.extractWordsFromArticle(passage, {minLength, excludeStopwords});
+      if (!extracted.length) {
+        customImportStatus.style.color = '#dc2626';
+        customImportStatus.textContent = '未提取到符合长度条件的英文生词，可调小“最少字母数”后重试。';
+        return;
+      }
+      const rawItems = extracted.map(item => ({'单词': item.word, _candidates: item.candidates}));
+      customImportStatus.style.color = '#0284c7';
+      customImportStatus.textContent = `已从文中提取 ${rawItems.length} 个去重候选生词，正在匹配内置 8.1 万词库…`;
+      const {words: enriched, matchedCount} = await enrichWordsWithLookup(rawItems);
+      if (!directApply) {
+        switchImportWorkshopTab('format');
+        customImportText.value = enriched.map(w => w['释义(中文)'] ? `${w['单词']} ${w['释义(中文)']}` : w['单词']).join('\n');
+        if (!customImportTitle.value || customImportTitle.value === '自定义生词本') customImportTitle.value = '阅读真题提取生词本';
+        customImportStatus.style.color = '#047857';
+        customImportStatus.textContent = `已提取 ${enriched.length} 词（匹配释义 ${matchedCount} 词）并填入导入框，可删减微调后点击“生成记忆本并排版”！`;
+        return;
+      }
+      const title = (customImportTitle?.value && customImportTitle.value !== '自定义生词本') ? customImportTitle.value.trim() : '阅读真题提取生词本';
+      let savedId = '';
+      if (document.getElementById('customImportSaveBook')?.checked) {
+        const saved = VocabWorkbench.saveCustomBook?.(title, enriched);
+        if (saved) savedId = saved.id;
+      }
+      applyImportedWordList(enriched, title, 0, savedId);
+      renderMyCustomBooks();
+      closeCustomImportModal();
+      showToast(`已从文章提取生成《${title}》共 ${enriched.length} 词（配齐 ${matchedCount} 词释义）`);
+    }
+    document.getElementById('btnExtractToEditor')?.addEventListener('click', () => extractFromArticle(false));
+    document.getElementById('btnExtractAndApply')?.addEventListener('click', () => extractFromArticle(true));
+
+    async function handleCustomImportSubmit(mergeMode = false) {
+      const raw = customImportText?.value || '';
+      if (!raw.trim()) {
+        customImportStatus.style.color = '#dc2626';
+        customImportStatus.textContent = '请先粘贴单词内容或选择文件。';
+        return;
+      }
+      const btnConfirm = document.getElementById('btnConfirmCustomImport');
+      const btnMerge = document.getElementById('btnMergeCustomImport');
+      if (btnConfirm) btnConfirm.disabled = true;
+      if (btnMerge) btnMerge.disabled = true;
+      try {
+        let skipped = 0;
+        const parsed = VocabAdvanced.parseWordImportText(raw);
+        const valid = VocabWorkbench.validateWords(parsed, count => { skipped = count; });
+        if (!valid.length) throw new Error('未识别到有效单词，请检查格式。');
+        let finalWords = valid;
+        let matchedCount = 0;
+        if (document.getElementById('customImportAutoLookup')?.checked) {
+          customImportStatus.style.color = '#0284c7';
+          customImportStatus.textContent = `正在从内置 8.1 万词库匹配 ${valid.length} 个词的音标与释义…`;
+          const res = await enrichWordsWithLookup(valid);
+          finalWords = res.words;
+          matchedCount = res.matchedCount;
+        }
+        const title = (customImportTitle?.value || '').trim() || '自定义生词本';
+        const hasExamples = finalWords.some(w => String(w['例句'] || '').trim());
+        const hasMorph = finalWords.some(w => String(w['词根'] || w['词缀'] || w['同族词'] || '').trim());
+        if (hasExamples && document.getElementById('exampleMode')?.value === 'off') {
+          document.getElementById('exampleMode').value = 'show';
+        }
+        if (hasMorph && document.getElementById('showMorphology')) {
+          document.getElementById('showMorphology').checked = true;
+        }
+        if (mergeMode && currentBookWords.length) {
+          const merged = VocabAdvanced.mergeWordbooks([
+            {name: previewBookTitle.textContent || '当前词书', words: currentBookWords},
+            {name: title, words: finalWords}
+          ], 'union');
+          let savedId = '';
+          if (document.getElementById('customImportSaveBook')?.checked) {
+            const saved = VocabWorkbench.saveCustomBook?.(`合并_${title}`, merged);
+            if (saved) savedId = saved.id;
+          }
+          applyImportedWordList(merged, `合并：${title}（${merged.length}词）`, skipped, savedId);
+          renderMyCustomBooks();
+          closeCustomImportModal();
+          showToast(`已合并 ${finalWords.length} 词${matchedCount ? `（自动补全 ${matchedCount} 词音标释义）` : ''}`);
+        } else {
+          let savedId = '';
+          if (document.getElementById('customImportSaveBook')?.checked) {
+            const saved = VocabWorkbench.saveCustomBook?.(title, finalWords);
+            if (saved) savedId = saved.id;
+          }
+          applyImportedWordList(finalWords, title, skipped, savedId);
+          renderMyCustomBooks();
+          closeCustomImportModal();
+          showToast(`已生成《${title}》共 ${finalWords.length} 词${matchedCount ? `（自动补全 ${matchedCount} 词音标释义）` : ''}`);
+        }
+      } catch (err) {
+        customImportStatus.style.color = '#dc2626';
+        customImportStatus.textContent = '导入失败：' + err.message;
+      } finally {
+        if (btnConfirm) btnConfirm.disabled = false;
+        if (btnMerge) btnMerge.disabled = false;
+      }
+    }
+    document.getElementById('btnConfirmCustomImport')?.addEventListener('click', () => handleCustomImportSubmit(false));
+    document.getElementById('btnMergeCustomImport')?.addEventListener('click', () => handleCustomImportSubmit(true));
+
+    // ==========================================
+    // 单卡词条所见即所得编辑 (#wordEditModal)
+    // ==========================================
+    const wordEditModal = document.getElementById('wordEditModal');
+    let editingWordKey = '';
+    function openWordEditModal(rawKey) {
+      const norm = VocabWorkbench.key(rawKey);
+      const target = currentBookWords.find(w => VocabWorkbench.key(w['单词']) === norm);
+      if (!target || !wordEditModal) return;
+      editingWordKey = norm;
+      document.getElementById('editWordHeadword').textContent = target['单词'];
+      document.getElementById('editWordUs').value = target['美音'] || '';
+      document.getElementById('editWordUk').value = target['英音'] || '';
+      document.getElementById('editWordZh').value = target['释义(中文)'] || '';
+      document.getElementById('editWordEn').value = target['释义(英文)'] || '';
+      document.getElementById('editWordExample').value = target['例句'] || target['英文例句'] || target.example || '';
+      document.getElementById('editWordRoot').value = target['词根'] || target.root || '';
+      document.getElementById('editWordAffix').value = target['词缀'] || target.affix || '';
+      document.getElementById('editWordFamily').value = target['同族词'] || target.family || '';
+      document.getElementById('btnResetWordEdit').hidden = !target._edited;
+      wordEditModal.style.display = 'flex';
+      document.getElementById('editWordZh').focus();
+    }
+    const closeWordEditModal = () => { if (wordEditModal) wordEditModal.style.display = 'none'; };
+    document.getElementById('btnCloseWordEdit')?.addEventListener('click', closeWordEditModal);
+    document.getElementById('btnCancelWordEdit')?.addEventListener('click', closeWordEditModal);
+    wordEditModal?.addEventListener('click', e => { if (e.target === wordEditModal) closeWordEditModal(); });
+    wordEditModal?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeWordEditModal(); } });
+
+    document.getElementById('btnSaveWordEdit')?.addEventListener('click', () => {
+      if (!editingWordKey) return;
+      const patch = {
+        '美音': document.getElementById('editWordUs').value.trim(),
+        '英音': document.getElementById('editWordUk').value.trim(),
+        '释义(中文)': document.getElementById('editWordZh').value.trim(),
+        '释义(英文)': document.getElementById('editWordEn').value.trim(),
+        '例句': document.getElementById('editWordExample').value.trim(),
+        '词根': document.getElementById('editWordRoot').value.trim(),
+        '词缀': document.getElementById('editWordAffix').value.trim(),
+        '同族词': document.getElementById('editWordFamily').value.trim()
+      };
+      VocabWorkbench.saveWordEdit?.(currentBookSource || 'default', editingWordKey, patch);
+      currentBookWords = currentBookWords.map(w => {
+        if (VocabWorkbench.key(w['单词']) !== editingWordKey) return w;
+        const base = w._original || {...w};
+        return {...w, ...patch, _original: base, _edited: true};
+      });
+      if (patch['例句'] && document.getElementById('exampleMode')?.value === 'off') {
+        document.getElementById('exampleMode').value = 'show';
+      }
+      if ((patch['词根'] || patch['词缀'] || patch['同族词']) && document.getElementById('showMorphology')) {
+        document.getElementById('showMorphology').checked = true;
+      }
+      fullPaginationCache.clear();
+      updateBookFieldHints();
+      renderPages();
+      closeWordEditModal();
+      showToast('已保存词条修改并更新当前打印版面');
+    });
+
+    document.getElementById('btnResetWordEdit')?.addEventListener('click', () => {
+      if (!editingWordKey) return;
+      VocabWorkbench.clearWordEdit?.(currentBookSource || 'default', editingWordKey);
+      currentBookWords = currentBookWords.map(w => {
+        if (VocabWorkbench.key(w['单词']) !== editingWordKey || !w._original) return w;
+        return {...w._original};
+      });
+      fullPaginationCache.clear();
+      updateBookFieldHints();
+      renderPages();
+      closeWordEditModal();
+      showToast('已恢复该词条原始默认内容');
+    });
+
+    // ==========================================
+    // 🎧 纸屏联动自动连续报词听写台 (#dictationBar)
+    // ==========================================
+    const dictationBar = document.getElementById('dictationBar');
+    const dictationStatusText = document.getElementById('dictationStatusText');
+    const btnDictationToggle = document.getElementById('btnDictationToggle');
+    let dictationState = {playing: false, list: [], index: 0, repeatDone: 0, timer: null};
+
+    function stopDictationSession(resetIndex = false) {
+      dictationState.playing = false;
+      clearTimeout(dictationState.timer);
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch {} }
+      if (resetIndex) { dictationState.index = 0; dictationState.repeatDone = 0; dictationState.list = []; }
+      if (btnDictationToggle) btnDictationToggle.textContent = dictationState.index > 0 && !resetIndex ? '▶ 继续播报' : '▶ 开始播报';
+      if (resetIndex && dictationStatusText) dictationStatusText.textContent = `已重置（当前范围共 ${getSelectedWords().length} 词）`;
+    }
+
+    function buildDictationList() {
+      const selected = getSelectedWords();
+      const order = document.getElementById('dictationOrder')?.value || 'paper';
+      return order === 'shuffle' ? VocabAdvanced.seededShuffle(selected, String(Date.now())) : selected;
+    }
+
+    function runDictationStep() {
+      if (!dictationState.playing) return;
+      if (!dictationState.list.length) dictationState.list = buildDictationList();
+      if (!dictationState.list.length) {
+        stopDictationSession(true);
+        showToast('当前打印范围没有可播报的单词');
+        return;
+      }
+      if (dictationState.index >= dictationState.list.length) {
+        dictationState.playing = false;
+        btnDictationToggle.textContent = '▶ 重新播报';
+        dictationState.index = 0;
+        dictationState.repeatDone = 0;
+        dictationStatusText.textContent = `🎉 全部 ${dictationState.list.length} 词听写播报完毕！可对照答案卡批改。`;
+        return;
+      }
+      const item = dictationState.list[dictationState.index];
+      const totalRepeats = Math.max(1, parseInt(document.getElementById('dictationRepeats')?.value) || 2);
+      const pauseSec = Math.max(2, parseInt(document.getElementById('dictationInterval')?.value) || 5);
+      const mask = document.getElementById('dictationMaskWord')?.checked;
+      const displayWord = mask ? '••••••（盲听默写中）' : item['单词'];
+      const zhHint = String(item['释义(中文)'] || '').split(/[；;\n]/)[0] || '';
+      dictationStatusText.textContent = `第 ${dictationState.index + 1}/${dictationState.list.length} 词 · 第 ${dictationState.repeatDone + 1}/${totalRepeats} 遍：${displayWord}${mask ? '' : ' ' + zhHint}`;
+
+      const advanceAfterUtter = () => {
+        if (!dictationState.playing) return;
+        dictationState.repeatDone++;
+        if (dictationState.repeatDone < totalRepeats) {
+          dictationState.timer = setTimeout(runDictationStep, 1300);
+        } else {
+          dictationState.repeatDone = 0;
+          dictationState.index++;
+          dictationState.timer = setTimeout(runDictationStep, pauseSec * 1000);
+        }
+      };
+
+      if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(String(item['单词'] || ''));
+          utter.lang = document.getElementById('dictationAccent')?.value || 'en-US';
+          utter.rate = 0.88;
+          let settled = false;
+          const done = () => { if (!settled) { settled = true; advanceAfterUtter(); } };
+          utter.onend = done;
+          utter.onerror = done;
+          window.speechSynthesis.speak(utter);
+          setTimeout(done, 4000);
+        } catch {
+          advanceAfterUtter();
+        }
+      } else {
+        showToast('当前浏览器不支持语音合成，已按设定间隔自动翻词');
+        advanceAfterUtter();
+      }
+    }
+
+    document.getElementById('btnOpenDictation')?.addEventListener('click', () => {
+      if (!dictationBar) return;
+      dictationBar.hidden = !dictationBar.hidden;
+      if (!dictationBar.hidden) {
+        dictationState.list = buildDictationList();
+        dictationStatusText.textContent = `就绪：当前打印范围共 ${dictationState.list.length} 词，铺好默写纸后点击“开始播报”`;
+      } else {
+        stopDictationSession(false);
+      }
+    });
+    document.getElementById('btnDictationClose')?.addEventListener('click', () => {
+      stopDictationSession(false);
+      if (dictationBar) dictationBar.hidden = true;
+    });
+    btnDictationToggle?.addEventListener('click', () => {
+      if (dictationState.playing) {
+        stopDictationSession(false);
+        dictationStatusText.textContent = `已暂停（停在第 ${dictationState.index + 1} 词）`;
+      } else {
+        if (!dictationState.list.length || dictationState.index >= dictationState.list.length) {
+          dictationState.list = buildDictationList();
+          dictationState.index = 0;
+          dictationState.repeatDone = 0;
+        }
+        dictationState.playing = true;
+        btnDictationToggle.textContent = '⏸ 暂停播报';
+        runDictationStep();
+      }
+    });
+    document.getElementById('btnDictationPrev')?.addEventListener('click', () => {
+      clearTimeout(dictationState.timer);
+      if (!dictationState.list.length) dictationState.list = buildDictationList();
+      dictationState.index = Math.max(0, dictationState.index - 1);
+      dictationState.repeatDone = 0;
+      if (dictationState.playing) runDictationStep();
+      else dictationStatusText.textContent = `已切至第 ${dictationState.index + 1}/${dictationState.list.length} 词`;
+    });
+    document.getElementById('btnDictationNext')?.addEventListener('click', () => {
+      clearTimeout(dictationState.timer);
+      if (!dictationState.list.length) dictationState.list = buildDictationList();
+      dictationState.index = Math.min(Math.max(0, dictationState.list.length - 1), dictationState.index + 1);
+      dictationState.repeatDone = 0;
+      if (dictationState.playing) runDictationStep();
+      else dictationStatusText.textContent = `已切至第 ${dictationState.index + 1}/${dictationState.list.length} 词`;
+    });
+    document.getElementById('btnDictationStop')?.addEventListener('click', () => stopDictationSession(true));
+    document.getElementById('dictationOrder')?.addEventListener('change', () => {
+      const wasPlaying = dictationState.playing;
+      stopDictationSession(true);
+      dictationState.list = buildDictationList();
+      if (wasPlaying) { dictationState.playing = true; btnDictationToggle.textContent = '⏸ 暂停播报'; runDictationStep(); }
+    });
+
     previewArea.addEventListener('click', event => {
       const btn = event.target.closest('.btn-card-action');
       if (!btn) return;
@@ -8403,14 +10025,24 @@
       const action = btn.getAttribute('data-action');
       const wordKey = btn.getAttribute('data-k');
       if (!wordKey) return;
-      if (action === 'toggle-star') {
+      if (action === 'speak-word') {
+        speakWord(wordKey);
+      } else if (action === 'edit-word') {
+        openWordEditModal(wordKey);
+      } else if (action === 'toggle-star') {
         if (window.VocabWorkbench && VocabWorkbench.toggleReview) {
+          const wasStarred = Boolean(VocabWorkbench.reviewInfo(wordKey));
           VocabWorkbench.toggleReview(wordKey);
           renderPages();
+          showToast(wasStarred ? `已将「${wordKey}」移出错词本` : `已将「${wordKey}」加入错词复习本`);
         }
       } else if (action === 'exclude-word') {
         if (window.VocabWorkbench && VocabWorkbench.excludeWord) {
           VocabWorkbench.excludeWord(wordKey);
+          showToast(`已排除熟词「${wordKey}」`, '撤销', () => {
+            VocabWorkbench.unexcludeWord?.(wordKey);
+            showToast(`已恢复单词「${wordKey}」`);
+          });
         }
       }
     });
@@ -8428,19 +10060,22 @@
           }
           return;
         }
-        const targetDate = new Date(deadlineInput.value);
+        const parts = deadlineInput.value.split('-').map(Number);
+        const targetDate = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(deadlineInput.value);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         targetDate.setHours(0, 0, 0, 0);
-        const diffDays = Math.max(1, Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24)));
+        const diffDays = Math.max(1, Math.floor((targetDate - today) / (1000 * 60 * 60 * 24)) + 1);
         const words = getProcessedBookWords();
         const daily = Math.max(1, Math.ceil(words.length / diffDays));
         dayWordCount.value = daily;
         dayWordCount.dispatchEvent(new Event('input'));
+        const planDeadlineEl = document.getElementById('planDeadline');
+        if (planDeadlineEl) planDeadlineEl.value = deadlineInput.value;
         if (resultEl) {
           resultEl.style.display = 'block';
           resultEl.style.color = '#0284c7';
-          resultEl.textContent = `距截止日 ${diffDays} 天，已设为每日 ${daily} 词`;
+          resultEl.textContent = `共 ${diffDays} 天周期（含今日），已设为每日 ${daily} 词`;
         }
       };
     }

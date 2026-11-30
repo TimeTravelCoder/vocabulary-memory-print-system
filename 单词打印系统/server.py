@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 from pathlib import Path
@@ -33,16 +34,46 @@ def _stop_process_tree(process):
         process.communicate()
 
 
+PDF_CSP_META = (
+    '<meta http-equiv="Content-Security-Policy" '
+    'content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:;">'
+)
+
+
+def _harden_pdf_html(raw_html):
+    cleaned = re.sub(
+        r'<(script|iframe|object|embed)\b[^>]*>[\s\S]*?</\1>',
+        '', raw_html, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r'<(script|iframe|object|embed)\b[^>]*/?>',
+        '', cleaned, flags=re.IGNORECASE)
+    if 'http-equiv="Content-Security-Policy"' not in cleaned:
+        if re.search(r'<head\b[^>]*>', cleaned, flags=re.IGNORECASE):
+            cleaned = re.sub(
+                r'(<head\b[^>]*>)',
+                lambda m: m.group(1) + PDF_CSP_META,
+                cleaned, count=1, flags=re.IGNORECASE)
+        else:
+            cleaned = PDF_CSP_META + cleaned
+    return cleaned
+
+
 def render_pdf(browser_path, html_path, pdf_path, cancel_event=None):
     """Render one local HTML document and always reap its browser process tree."""
     cancel_event = cancel_event or threading.Event()
+    source_file = Path(html_path)
+    if source_file.is_file():
+        source_file.write_text(
+            _harden_pdf_html(source_file.read_text(encoding='utf-8', errors='replace')),
+            encoding='utf-8',
+        )
     with tempfile.TemporaryDirectory(prefix='vocab_browser_') as profile:
         cmd = [
             browser_path, '--headless=new', '--disable-gpu', '--disable-extensions',
-            '--disable-background-networking', '--no-first-run',
-            '--no-default-browser-check', f'--user-data-dir={profile}',
+            '--disable-background-networking', '--blink-settings=scriptEnabled=false',
+            '--no-first-run', '--no-default-browser-check', f'--user-data-dir={profile}',
             '--no-pdf-header-footer', f'--print-to-pdf={pdf_path}',
-            Path(html_path).as_uri(),
+            source_file.as_uri(),
         ]
         options = {
             'stdout': subprocess.PIPE,
@@ -112,6 +143,75 @@ def find_browser_path():
 
 
 EXPORT_JOBS = ExportJobs(render_pdf, find_browser_path)
+
+_CORPUS_LOCK = threading.Lock()
+_CORPUS_CACHE = {}
+
+
+def _normalize_lookup_key(word):
+    return ' '.join(str(word or '').strip().lower().split())
+
+
+def get_corpus_index():
+    root_real = os.path.realpath(DATA_DIR)
+    cached = _CORPUS_CACHE.get(root_real)
+    if cached is not None:
+        return cached
+    with _CORPUS_LOCK:
+        cached = _CORPUS_CACHE.get(root_real)
+        if cached is not None:
+            return cached
+        index = {}
+        root_path = Path(root_real)
+        if root_path.is_dir():
+            for json_path in sorted(root_path.rglob('*.json')):
+                try:
+                    entries = json.loads(json_path.read_bytes())
+                except Exception:
+                    continue
+                if not isinstance(entries, list):
+                    continue
+                for item in entries:
+                    if not isinstance(item, dict):
+                        continue
+                    word = str(item.get('单词') or '').strip()
+                    if not word:
+                        continue
+                    key = _normalize_lookup_key(word)
+                    current = index.get(key)
+                    if current is None:
+                        index[key] = {
+                            '单词': word,
+                            '美音': str(item.get('美音') or ''),
+                            '英音': str(item.get('英音') or ''),
+                            '释义(中文)': str(item.get('释义(中文)') or ''),
+                            '释义(英文)': str(item.get('释义(英文)') or ''),
+                        }
+                    else:
+                        for field in ('美音', '英音', '释义(中文)', '释义(英文)'):
+                            if not current[field] and item.get(field):
+                                current[field] = str(item[field])
+        _CORPUS_CACHE[root_real] = index
+        return index
+
+
+def lookup_words(words):
+    if not isinstance(words, list):
+        raise ValueError('words 必须是字符串数组')
+    if len(words) > 5000:
+        raise ValueError('单次查询不能超过 5000 个词条')
+    index = get_corpus_index()
+    matches = {}
+    for raw in words:
+        if not isinstance(raw, str):
+            continue
+        key = _normalize_lookup_key(raw)
+        if not key or key in matches:
+            continue
+        found = index.get(key)
+        if found is not None:
+            matches[key] = found
+    return {'matches': matches, 'matched': len(matches), 'total': len(words)}
 
 
 class ApiRequestError(Exception):
@@ -293,6 +393,14 @@ class VocabularyPrintServer(SimpleHTTPRequestHandler):
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
         try:
+            if path == '/api/lookup':
+                payload = self._read_json(maximum=2 * 1024 * 1024)
+                try:
+                    result = lookup_words(payload.get('words', []))
+                except ValueError as error:
+                    return self.send_json(400, {'error': str(error)})
+                return self.send_json(200, result)
+
             if path == '/api/export-jobs':
                 payload = self._read_json()
                 try:
@@ -334,23 +442,36 @@ def create_server(start_port=8899, attempts=50):
     raise RuntimeError(f'无法在 {start_port} 到 {start_port + attempts - 1} 端口启动服务') from last_error
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description='单词记忆本与字帖排版打印系统本地服务')
+    parser.add_argument('--port', type=int, default=8899, help='起始监听端口（默认 8899，占用时自动顺延）')
+    parser.add_argument('--no-browser', action='store_true', help='启动时不自动打开系统浏览器')
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
-    httpd = create_server()
+    httpd = create_server(start_port=args.port)
     port = httpd.server_port
     url = f'http://127.0.0.1:{port}/index.html'
+
+    warmup = threading.Thread(target=get_corpus_index, daemon=True)
+    warmup.start()
 
     print('=' * 60, flush=True)
     print('  [OK] 单词打印记忆本系统已成功启动！', flush=True)
     print(f'  服务网址: {url}', flush=True)
-    print('  （浏览器已自动打开，若未打开请手动复制上方网址打开）', flush=True)
+    if not args.no_browser:
+        print('  （浏览器已自动打开，若未打开请手动复制上方网址打开）', flush=True)
     print('  请勿关闭此黑色窗口，按 Ctrl + C 可退出服务', flush=True)
     print('=' * 60, flush=True)
 
-    opener = threading.Timer(0.5, lambda: webbrowser.open(url))
-    opener.daemon = True
-    opener.start()
+    if not args.no_browser:
+        opener = threading.Timer(0.5, lambda: webbrowser.open(url))
+        opener.daemon = True
+        opener.start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

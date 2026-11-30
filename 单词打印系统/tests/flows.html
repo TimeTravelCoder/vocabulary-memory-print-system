@@ -27,6 +27,8 @@
   try {
     localStorage.removeItem('vocab_workbench_settings_v1');
     localStorage.removeItem('vocab_print_records');
+    localStorage.removeItem('vocab_custom_books_v1');
+    localStorage.removeItem('vocab_word_edits_v1');
     localStorage.setItem('vocab_print_words_per_page', '10');
     frame.src = '../index.html';
     document.body.append(frame);
@@ -182,6 +184,45 @@
     }));
     choose('templateMode', 'standard');
     check('退出默写后不会叠加残留自测设置', app.VocabAdvanced.resolveExerciseMode(app.getRenderConfig()) === 'study');
+    const stdQrHtml = app.buildSinglePageHtml(0, [sample], 1, {...app.getRenderConfig(), showPronunciationQr:true, cardStyle:'academic'});
+    check('标准模式二维码使用纯本地内联SVG且无外部图片请求', stdQrHtml.includes('<svg class="vocab-qr"') && !stdQrHtml.includes('api.qrserver.com'));
+    const compactAnsHtml = app.buildCompactAnswerKeyHtml(Array.from({length:120}, (_, i) => ({'单词':'ans'+i,'释义(中文)':'释义'+i,_index:i+1})), app.getRenderConfig());
+    const standaloneDocHtml = app.buildStandalonePrintHtml([sample], app.getRenderConfig(), false);
+    check('紧凑答案卡每页容纳75词且导出HTML已剥离侧栏冗余样式',
+      (compactAnsHtml.match(/class="a4-page /g) || []).length === 2 &&
+      !standaloneDocHtml.includes('.sidebar-tab-btn') &&
+      standaloneDocHtml.includes('.word-card-academic'));
+    choose('scopeMode', 'all');
+    app.setWordsPerPage(8, false);
+    app.renderPages();
+    check('超过12页时自动显示分段预览跳页栏并支持跳转到指定页',
+      app.getComputedStyle($('previewWindowPager')).display !== 'none' &&
+      ($('previewJumpPage').value = '15', $('btnJumpPreviewPage').click(), $('previewWindowRangeText').textContent.startsWith('13–')));
+    $('previewJumpPage').value = '1'; $('btnJumpPreviewPage').click();
+    $('showMorphology').checked = true;
+    $('showMorphology').dispatchEvent(new app.Event('change'));
+    check('内置词书缺少词根字段时开启开关自动给出清晰提示', !$('morphologyFieldHint').hidden && $('morphologyFieldHint').textContent.includes('不含词根'));
+    $('showMorphology').checked = false;
+    $('showMorphology').dispatchEvent(new app.Event('change'));
+    const flashcardDoc = app.buildStandaloneFlashcardsHtml([{'单词':'alpha','释义(中文)':'阿尔法',_index:1},{'单词':'beta','释义(中文)':'贝塔',_index:2}], app.getRenderConfig());
+    check('双面镜像裁剪闪卡生成正反配对A4页面',
+      flashcardDoc.includes('data-flashcard-side="front"') && flashcardDoc.includes('data-flashcard-side="back"') && flashcardDoc.includes('flashcard-grid'));
+    $('bookletMode').checked = true; $('bookletMode').dispatchEvent(new app.Event('change'));
+    $('flashcardMode').checked = true; $('flashcardMode').dispatchEvent(new app.Event('change'));
+    const fcStats = app.getPhysicalPageStats(app.getSelectedWords(), app.getRenderConfig());
+    check('双面闪卡与小册子自动互斥且正确统计正反打印面与纸张数',
+      !$('bookletMode').checked && $('flashcardMode').checked && fcStats.isFlashcard && fcStats.sheets === 15 && fcStats.pages === 30);
+    $('flashcardMode').checked = false; $('flashcardMode').dispatchEvent(new app.Event('change'));
+    app.openWordEditModal('word000');
+    $('editWordZh').value = '自定义重点义项测试';
+    $('btnSaveWordEdit').click();
+    check('单卡词条编辑立即更新当前排版并持久化覆写',
+      $('previewArea').textContent.includes('自定义重点义项测试') && Boolean(app.VocabWorkbench.getWordEdits('flow-fixture').word000));
+    app.openWordEditModal('word000');
+    $('btnResetWordEdit').click();
+    $('btnOpenDictation').click();
+    check('自动报词听写台按当前打印范围就绪并可收起', !$('dictationBar').hidden && $('dictationStatusText').textContent.includes('120 词'));
+    $('btnDictationClose').click();
     $('layoutPreset').value = 'comfort'; $('layoutPreset').dispatchEvent(new app.Event('change'));
     check('书写舒适预设应用8词和标准字号', $('wordsPerPageInput').value === '8' && app.getRenderConfig().fontSizeMode === 'medium');
     $('layoutPreset').value = 'reading'; $('layoutPreset').dispatchEvent(new app.Event('change'));
@@ -226,6 +267,15 @@
     await app.selectSearchedBook('1.中考', '1.中考/2016初中词汇乱序版.json');
     await app.VocabWorkbench.restoreBackup(localBackup);
     check('本地词书备份恢复包含词条内容', app.eval('currentBookWords.length') === 1 && app.eval('currentBookWords[0]["单词"]') === 'localfixture' && $('previewBookTitle').textContent === '本地测试');
+
+    $('btnOpenCustomImport').click();
+    doc.querySelector('.format-spec-card[data-fmt="csv"]').click();
+    $('btnFillFormatSample').click();
+    await app.handleCustomImportSubmit(false);
+    check('自定义词表工坊支持填入标准CSV示例导入并自动保存到我的词书',
+      app.eval('currentBookWords.length') === 3 &&
+      !$('myCustomBooksArea').hidden &&
+      app.VocabWorkbench.listCustomBooks().some(b => b.name === '示例生词记忆本'));
 
     await app.selectSearchedBook('1.中考', '1.中考/2016初中词汇乱序版.json');
     $('rangeStart').value = '21'; $('rangeEnd').value = '30'; choose('scopeMode','range');
